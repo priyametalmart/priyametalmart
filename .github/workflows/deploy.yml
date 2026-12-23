@@ -20,9 +20,11 @@ on:
   repository_dispatch:
     types: [shopify-update]
 
+# One deploy at a time per branch. A running deploy always finishes; if more changes arrive meanwhile,
+# GitHub keeps only the newest waiting run, so a burst of edits ends in exactly one deploy of the latest data.
 concurrency:
   group: deploy-${{ github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:

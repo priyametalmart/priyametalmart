@@ -20,9 +20,12 @@ npm run deploy
 `.github/workflows/deploy.yml` builds from live Shopify data and deploys. It runs:
 
 - on every push to `main` (live site) and `dev` (preview at `dev.priyametalmart.pages.dev`)
-- every hour, so the owner's edits go live without a developer
+- when the rebuild relay sends a `shopify-update` event: within seconds of a product, collection or stock change,
+  and every hour (see "Instant updates" below)
+- every 6 hours on GitHub's own schedule, as a second safety net
 - on demand from **Actions > Deploy storefront > Run workflow**
-- when it receives a `shopify-update` event (see "Instant updates" below)
+
+Unit tests (`web/test`, `infra/rebuild-relay/test`) run first. If one fails, nothing is deployed.
 
 ### One-time setup
 
@@ -38,21 +41,42 @@ In GitHub, open **Settings > Secrets and variables > Actions** and add:
 The Shopify values are required to build. Until both Cloudflare secrets are set, pushes only build (no deploy),
 hourly runs do nothing, and each run shows a warning. The live site isn't changed.
 
-## Instant updates (optional)
+## Instant updates (rebuild relay)
 
-The hourly rebuild is usually enough. To rebuild within a minute of an edit, use Shopify Flow, which comes
-installed. Create a workflow:
+Shopify Flow's "Send HTTP request" action isn't available on the Basic plan, so instant rebuilds go through
+Shopify's own store webhooks and a small Cloudflare Worker, `infra/rebuild-relay` (free plan):
 
-- **Trigger:** "Product updated" (add a second workflow for "Collection updated" if needed)
-- **Action:** "Send HTTP request"
-  - Method `POST`, URL `https://api.github.com/repos/priyametalmart/priyametalmart/dispatches`
-  - Headers:
-    - `Accept: application/vnd.github+json`
-    - `Authorization: Bearer <GitHub fine-grained token with "Contents: read and write" on this repo>`
-  - Body: `{"event_type":"shopify-update"}`
+```
+Shopify (Save) ──webhook──► priyametalmart-rebuild.priyametalmart123.workers.dev/shopify
+                              checks the Shopify signature ──► GitHub repository_dispatch ──► deploy
+Cloudflare cron (hourly) ──────────────────────────────────► GitHub repository_dispatch ──► deploy
+```
 
-The workflow's `concurrency` setting cancels an older run when a newer one starts. A burst of edits
-therefore produces one deploy.
+The Worker is deployed in the client's Cloudflare account. It needs two secrets:
+
+| Secret | Where it comes from |
+| --- | --- |
+| `GITHUB_TOKEN` | GitHub fine-grained token, resource owner `priyametalmart`, only the `priyametalmart` repository, permission **Contents: Read and write** |
+| `SHOPIFY_WEBHOOK_SECRET` | Shopify admin > Settings > Notifications > Webhooks: the key shown as "Your webhooks will be signed with …" |
+
+```bash
+cd infra/rebuild-relay
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put SHOPIFY_WEBHOOK_SECRET
+npm run deploy          # only after changing the Worker's code
+```
+
+Shopify webhooks to create (Settings > Notifications > Webhooks > Create webhook, format JSON, latest API
+version, URL `https://priyametalmart-rebuild.priyametalmart123.workers.dev/shopify`):
+Product creation, Product update, Product deletion, Collection creation, Collection update, Collection deletion,
+Inventory level update.
+
+Check it: `npx wrangler tail priyametalmart-rebuild` shows `rebuild requested (...): GitHub answered 204` for each
+change. Shopify deletes a webhook whose URL keeps failing, so the Worker answers Shopify at once and only
+logs GitHub errors.
+
+If the GitHub token expires or is revoked, instant and hourly rebuilds stop (the 6-hourly GitHub schedule
+continues for up to 60 days without commits). The live prices and stock on the site are unaffected.
 
 ## Custom domain
 

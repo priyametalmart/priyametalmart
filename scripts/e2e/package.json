@@ -1,0 +1,13 @@
+{
+  "name": "priyametalmart-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "create": "node shop.mjs create",
+    "test": "node run.mjs",
+    "cleanup": "node shop.mjs delete"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24"
+  }
+}

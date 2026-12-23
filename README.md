@@ -6,8 +6,9 @@ Online store for Priya Metal Mart, a seller of traditional iron and brass kitche
 - **Commerce:** Shopify handles products, prices, stock, checkout, payments and orders (headless setup)
 - **Preview:** https://priyametalmart.pages.dev
 
-The store owner manages everything in the Shopify admin. The site rebuilds itself every hour, so their
-changes go live without a developer. See [docs/client-guide.md](docs/client-guide.md).
+The store owner manages everything in the Shopify admin. Prices and stock on the site are checked live
+against Shopify in the browser, and the pages rebuild within minutes of a change (and at least hourly), so
+their edits go live without a developer. See [docs/client-guide.md](docs/client-guide.md).
 
 ## Repository layout
 
@@ -16,9 +17,12 @@ changes go live without a developer. See [docs/client-guide.md](docs/client-guid
 ├── web/                    Next.js storefront (the website)
 │   ├── src/app/            Pages and routes
 │   ├── src/components/     UI components
-│   ├── src/lib/            Data access and checkout
+│   ├── src/lib/            Data, live price/stock logic, Storefront API and checkout
 │   ├── src/content/        Fallback page text (About, FAQ, ...)
-│   └── scripts/            Build-time sync from Shopify
+│   ├── scripts/            Build-time sync from Shopify
+│   └── test/               Unit tests (node --test)
+├── infra/rebuild-relay/    Cloudflare Worker: Shopify webhooks + hourly cron -> rebuild
+├── scripts/e2e/            End-to-end test against the real store (creates a temporary product)
 ├── scripts/shopify/        Admin scripts: one-time catalog import and content setup
 ├── docs/                   Architecture, setup and client guides
 │   └── client/             Documents sent to the client
@@ -44,10 +48,12 @@ npm run dev                     # pulls data from Shopify, then serves http://lo
 | `npm run serve` | Serve the built `out/` folder locally |
 | `npm run deploy` | Build and deploy to Cloudflare Pages (needs `wrangler login`) |
 | `npm run sync` | Only refresh `src/data/shopify.json` from Shopify |
+| `npm test` | Unit tests for prices, stock and cart checks |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): how the site, Shopify and hosting fit together
 - [Shopify setup](docs/shopify-setup.md): store, API access, admin scripts and handover to the client
 - [Deployment](docs/deployment.md): Cloudflare Pages, GitHub Actions and automatic rebuilds
-- [Client guide](docs/client-guide.md): how the owner edits products, banners and contact details
+- [Testing](docs/testing.md): unit tests and the end-to-end test against the real store
+- [Client guide](docs/client-guide.md): how the owner runs the shop day to day
