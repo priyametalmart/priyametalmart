@@ -10,7 +10,7 @@
     "build": "next build",
     "serve": "npx --yes serve out -l 3000",
     "deploy": "npm run build && npx --yes wrangler@4 pages deploy out --project-name priyametalmart --branch main",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "^5",
