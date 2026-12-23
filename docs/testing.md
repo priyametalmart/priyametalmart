@@ -33,7 +33,7 @@ The test waits until Shopify's public API shows each change three reads in a row
 can come from a cache that hasn't caught up) before checking the site, and
 waits for the site's `data-live`, `data-fresh` and `data-cart` markers before reading a page.
 
-### Scenarios (last run 23 Dec 2026: 17 of 17 passed)
+### Scenarios (last run 24 Dec 2026: 43 of 43 checks passed)
 
 | # | Scenario | Expected |
 | --- | --- | --- |
@@ -48,6 +48,22 @@ waits for the site's `data-live`, `data-fresh` and `data-cart` markers before re
 | 8b | Same shopper adds items in two tabs | The cart keeps both |
 | 8c | Search after a price change | Suggestions show the live price |
 | 9 | Product deleted in Shopify | Removed from carts with a message, its page says "No longer available", hidden from listings |
+
+Edge and failure cases (a second temporary product has three sizes: 8 inch with 3 in stock, 10 inch sold out,
+12 inch not stock-tracked):
+
+| # | Case | Expected |
+| --- | --- | --- |
+| E1 | Sizes | Sold-out size disabled, first in-stock size picked, each size's own stock limit, cart keeps sizes and total, remove works, listing shows "From" and "Choose size" |
+| E2 | Shopify unreachable | Pages still show built prices; Checkout shows "Could not reach the store" and doesn't redirect |
+| E3 | Damaged saved cart | Cart page shows empty, no crash |
+| E4 | Saved cart has a deleted item, or a broken id | Item removed with a message; the rest can still check out |
+| E5 | Triple-click on Checkout | One Shopify cart |
+| E6 | Last unit, two shoppers | Neither can put more than 1 in the cart; both reach Shopify's checkout, which gives it to whoever pays first |
+| E7 | Real sold-out and untracked products | "Sold out" with no Add to cart; no limit and no "Only N left" |
+| E8 | Search with nonsense, symbols, capitals, Tamil; Escape | Sensible results, no errors, closes |
+| E9 | Phone size (390 px) | Screenshots saved as `scripts/e2e/shot-*.png`; no sideways scrolling |
+| – | Whole run | No JavaScript errors on any page |
 
 ### Not covered automatically
 

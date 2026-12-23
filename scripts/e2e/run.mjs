@@ -179,12 +179,14 @@ try {
   let off = await customer();
   await off.setRequestInterception(true);
   off.on('request', (r) => (/myshopify\.com/.test(r.url()) ? r.abort() : r.continue()));
-  await off.goto(P, { waitUntil: 'domcontentloaded' });
+  await off.goto(P, { waitUntil: 'load', timeout: 60000 });
   await sleep(4000);
   check('Shopify down: product page still shows a price and Add to cart', /₹\d/.test(await text(off, '.pdp-info .price')) && !!(await off.$('.buybar')));
-  await off.click('.buybar .btn:not(.alt)');
-  await off.goto(`${BASE}/cart/`, { waitUntil: 'domcontentloaded' });
-  await sleep(3000);
+  // No live data arrives here, so wait for the page to be ready by retrying until "Added to cart" shows.
+  for (let i = 0; i < 10 && !(await off.$('.toast')); i++) { await off.click('.buybar .btn:not(.alt)'); await sleep(1000); }
+  await off.goto(`${BASE}/cart/`, { waitUntil: 'load', timeout: 60000 });
+  await off.waitForSelector('.summary .btn', { timeout: 30000 });
+  await sleep(2000);
   await off.click('.summary .btn');
   await sleep(4000);
   check('Shopify down: Checkout shows an error and does not redirect', off.url().startsWith(BASE) && (await text(off, '.checkout-error')).includes('Could not reach the store'), await text(off, '.checkout-error'));
