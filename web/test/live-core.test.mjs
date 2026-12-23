@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { acceptedAsShown, mergeLive, money, percentOff, reconcileCart, summarize, toLiveVariant } from '../src/lib/live-core.js';
+import { acceptedAsShown, isVariantId, mergeLive, money, percentOff, reconcileCart, summarize, toLiveVariant } from '../src/lib/live-core.js';
 
 const v = (id, price, available = true, extra = {}) => ({ id, price, compare: null, available, limit: null, ...extra });
 const item = (variantId, qty, price, extra = {}) => ({ variantId, qty, price, title: `Item ${variantId}`, variantTitle: null, ...extra });
@@ -96,4 +96,11 @@ test('money and percentOff', () => {
   assert.equal(money('99'), '₹99');
   assert.equal(percentOff({ price: 75, compare: 100 }), 25);
   assert.equal(percentOff({ price: 75, compare: null }), 0);
+});
+
+test('isVariantId: only real Shopify variant ids are sent to Shopify', () => {
+  assert.equal(isVariantId('gid://shopify/ProductVariant/55556972347576'), true);
+  for (const bad of ['not-a-shopify-id', 'gid://shopify/Product/1', 'gid://shopify/ProductVariant/', '', null, undefined, 42]) {
+    assert.equal(isVariantId(bad), false, String(bad));
+  }
 });

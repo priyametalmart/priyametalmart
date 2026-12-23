@@ -35,7 +35,10 @@ const check = async (name, ok, detail = '') => { results.push({ name, ok }); con
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
 // Each "customer" is a separate browser profile (own cart, own cache).
-const customer = async () => { const pg = await (await browser.createBrowserContext()).newPage(); pagesForShots.unshift(pg); return pg; };
+// JavaScript errors on any page fail the run (see the last check).
+const pageErrors = [];
+const watch = (pg) => { pg.on('pageerror', (e) => pageErrors.push(`${pg.url()}: ${e.message}`)); return pg; };
+const customer = async () => { const pg = watch(await (await browser.createBrowserContext()).newPage()); pagesForShots.unshift(pg); return pg; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
 // Opens a page and waits until the site says its live data (and, on product pages and the cart, the fresh check) is in.
 const open = async (page, url) => {
@@ -113,7 +116,7 @@ try {
   const other = JSON.parse((await import('node:fs')).readFileSync(new URL('../../web/src/data/shopify.json', import.meta.url), 'utf8'))
     .products.find((p) => p.variants.length === 1 && p.variants[0].available && p.variants[0].price && !p.handle.startsWith('zz-'));
   const ctx = await browser.createBrowserContext();
-  const t1 = await ctx.newPage(); const t2 = await ctx.newPage();
+  const t1 = watch(await ctx.newPage()); const t2 = watch(await ctx.newPage());
   // A person uses one tab at a time; a background tab counts as hidden, so bring each to the front first.
   await t1.bringToFront(); await open(t1, P);
   await t2.bringToFront(); await open(t2, `${BASE}/products/${other.handle}/`);
@@ -132,6 +135,139 @@ try {
   const hit = await text(t1, '.search-results');
   check('Search suggestion shows the live price ₹120', hit.includes('₹120') && !hit.includes('₹100'), hit.replace(/\n/g, ' '));
 
+
+  // ---- Edge and failure cases ----
+  const catalogue = JSON.parse((await import('node:fs')).readFileSync(new URL('../../web/src/data/shopify.json', import.meta.url), 'utf8')).products;
+  const SIZES = `${BASE}/products/zz-sizes-test-delete-me/`;
+  const setCart = (pg, items) => pg.evaluate((v) => localStorage.setItem('pmm_cart_v2', v), typeof items === 'string' ? items : JSON.stringify(items));
+
+  // E1. Sizes: sold-out size can't be picked, each size has its own price and stock rule, cart keeps the size.
+  let e = await customer();
+  await open(e, SIZES);
+  const sizeText = await text(e, '.sizes');
+  const disabled = await e.$$eval('.sizes input', (xs) => xs.map((x) => x.disabled));
+  check('Sizes: three sizes, the sold-out one (10 inch) is disabled', disabled.join() === 'false,true,false' && sizeText.includes('Sold out'), sizeText.replace(/\n/g, ' '));
+  check('Sizes: first in-stock size (8 inch, ₹200) picked by default, "Only 3 left"', (await text(e, '.buybar b')).includes('₹200') && (await text(e, '.pdp-info')).includes('Only 3 left'));
+  for (let i = 0; i < 5; i++) await e.click('.stepper button[aria-label="Increase quantity"]').catch(() => {});
+  check('Sizes: 8 inch quantity stops at its stock (3)', (await text(e, '.stepper span')) === '3', await text(e, '.stepper span'));
+  await e.click('.buybar .btn:not(.alt)');
+  const radios = await e.$$('.sizes input');
+  await radios[2].click();
+  await sleep(300);
+  for (let i = 0; i < 7; i++) await e.click('.stepper button[aria-label="Increase quantity"]');
+  check('Sizes: 12 inch (not stock-tracked) has no "Only N left" and allows 8', !(await text(e, '.pdp-info')).includes('left') && (await text(e, '.stepper span')) === '8');
+  await e.click('.stepper button[aria-label="Decrease quantity"]');
+  for (let i = 0; i < 9; i++) await e.click('.stepper button[aria-label="Decrease quantity"]');
+  check('Quantity can\'t go below 1', (await text(e, '.stepper span')) === '1');
+  await e.click('.stepper button[aria-label="Increase quantity"]');
+  await e.click('.buybar .btn:not(.alt)');
+  await open(e, `${BASE}/cart/`);
+  const lines = await e.$$eval('.line', (ls) => ls.map((l) => l.innerText.replace(/\n/g, ' ')));
+  check('Sizes: cart has 8 inch × 3 and 12 inch × 2, total ₹1,400', lines.length === 2 && lines.some((l) => l.includes('8 inch')) && lines.some((l) => l.includes('12 inch'))
+    && (await text(e, '.summary')).includes('₹1,400'), `${lines.join(' || ')} :: ${await text(e, '.summary .total')}`);
+  check('Header cart count shows 5', (await text(e, '.topcart b')) === '5', await text(e, '.topcart b'));
+  await e.click('.line .text-btn');
+  await sleep(300);
+  check('Remove takes the line out and updates the total', (await e.$$('.line')).length === 1);
+  await open(e, `${BASE}/search/?q=ZZ%20Sizes`);
+  const card = await text(e, '.grid');
+  check('Listing card for a sized product: "From ₹200" and "Choose size"', card.includes('From ₹200') && card.includes('Choose size'), card.replace(/\n/g, ' '));
+
+  // E2. Shopify unreachable: pages still work from built data, and nobody is sent to pay.
+  let off = await customer();
+  await off.setRequestInterception(true);
+  off.on('request', (r) => (/myshopify\.com/.test(r.url()) ? r.abort() : r.continue()));
+  await off.goto(P, { waitUntil: 'domcontentloaded' });
+  await sleep(4000);
+  check('Shopify down: product page still shows a price and Add to cart', /₹\d/.test(await text(off, '.pdp-info .price')) && !!(await off.$('.buybar')));
+  await off.click('.buybar .btn:not(.alt)');
+  await off.goto(`${BASE}/cart/`, { waitUntil: 'domcontentloaded' });
+  await sleep(3000);
+  await off.click('.summary .btn');
+  await sleep(4000);
+  check('Shopify down: Checkout shows an error and does not redirect', off.url().startsWith(BASE) && (await text(off, '.checkout-error')).includes('Could not reach the store'), await text(off, '.checkout-error'));
+
+  // E3. Damaged saved cart: the cart page still works and starts empty.
+  let g = await customer();
+  await open(g, `${BASE}/`);
+  await setCart(g, '{not json');
+  await open(g, `${BASE}/cart/`);
+  check('Damaged saved cart: cart page shows empty, no crash', (await text(g, 'h1')).includes('empty'));
+
+  // E4. Saved cart holds an item that no longer exists (valid id) and one with a broken id.
+  const ghost = { variantId: 'gid://shopify/ProductVariant/1', handle: 'gone', title: 'Ghost item', image: null, price: 10, qty: 1, limit: null, variantTitle: null };
+  await setCart(g, [ghost]);
+  await open(g, `${BASE}/cart/`);
+  check('Cart item that no longer exists is removed with a message', (await text(g, 'body')).includes('Ghost item is no longer available'));
+  const real = catalogue.find((p) => p.variants.length === 1 && p.variants[0].available && p.variants[0].price && !p.handle.startsWith('zz-'));
+  const good = { variantId: real.variants[0].id, handle: real.handle, title: real.title, image: null, price: real.variants[0].price, qty: 1, limit: null, variantTitle: null };
+  await setCart(g, [good, { ...ghost, variantId: 'not-a-shopify-id', title: 'Broken item' }]);
+  await open(g, `${BASE}/cart/`);
+  check('Cart item with a broken id is removed and checkout still works', (await text(g, 'body')).includes('Broken item is no longer available') && (await g.$$('.line')).length === 1,
+    (await text(g, 'main')).slice(0, 160).replace(/\n/g, ' '));
+
+  // E5. Double-clicking Checkout creates only one Shopify cart.
+  let dbl = await customer();
+  let creates = 0;
+  dbl.on('request', (r) => { if ((r.postData() || '').includes('cartCreate')) creates++; });
+  await open(dbl, `${BASE}/`);
+  await setCart(dbl, [good]);
+  await open(dbl, `${BASE}/cart/`);
+  await dbl.$eval('.summary .btn', (b) => { b.click(); b.click(); b.click(); });
+  await sleep(5000);
+  check('Triple-click on Checkout makes one Shopify cart', creates === 1, `${creates} cartCreate requests`);
+
+  // E6. Last unit, two shoppers. The site can't reserve stock (no Shopify shop can at add-to-cart); it must
+  // stop each shopper going over stock and send both to Shopify's checkout, which gives the unit to whoever pays first.
+  await shop('stock', 1);
+  const [x, y] = [await customer(), await customer()];
+  for (const pg of [x, y]) { await open(pg, P); await pg.click('.buybar .btn:not(.alt)'); }
+  await open(x, P); await x.click('.buybar .btn:not(.alt)').catch(() => {});
+  await open(x, `${BASE}/cart/`);
+  check('Last unit: adding it twice still leaves 1 in the cart', (await text(x, '.line .stepper span')) === '1');
+  await open(y, `${BASE}/cart/`);
+  await Promise.all([x, y].map((pg) => Promise.all([pg.waitForNavigation({ timeout: 20000 }).catch(() => {}), pg.click('.summary .btn')])));
+  await sleep(2000);
+  check('Last unit, both click Checkout together: both reach Shopify, which decides at payment', [x, y].every((pg) => /myshopify\.com/.test(pg.url())), `${x.url().slice(0, 50)} | ${y.url().slice(0, 50)}`);
+  await shop('stock', 2);
+
+  // E7. Real sold-out product and real untracked product from the catalogue.
+  const soldOut = catalogue.find((p) => p.variants.every((v) => !v.available));
+  let h = await customer();
+  await open(h, `${BASE}/products/${soldOut.handle}/`);
+  check('Sold-out product: disabled "Sold out" button, no Add to cart', (await text(h, '.pdp-info')).includes('Sold out') && !(await h.$('.buybar')), soldOut.handle.slice(0, 40));
+  await open(h, `${BASE}/products/${real.handle}/`);
+  for (let i = 0; i < 9; i++) await h.click('.stepper button[aria-label="Increase quantity"]');
+  check('Untracked product: no stock limit (quantity 10), no "Only N left"', (await text(h, '.stepper span')) === '10' && !(await text(h, '.pdp-info')).includes(' left'));
+
+  // E8. Search with odd input.
+  const searchFor = async (q) => {
+    await open(h, `${BASE}/`);
+    await h.click('.topicons button[aria-label="Search"]');
+    await h.waitForSelector('.search-form input');
+    await h.type('.search-form input', q);
+    await sleep(800);
+    return text(h, '.search-layer');
+  };
+  check('Search: nonsense word says nothing matches', (await searchFor('qqqzzzxx')).includes('No products match'));
+  check('Search: special characters don\'t break it', (await searchFor('(*[\\')).includes('No products match'));
+  check('Search: capitals still match ("KADAI")', /₹/.test(await searchFor('KADAI')));
+  check('Search: Tamil text matches (மயிர்)', (await searchFor('மயிர்')).includes('Detangle'));
+  await h.keyboard.press('Escape');
+  await sleep(300);
+  check('Search: Escape closes it', !(await h.$('.search-layer')));
+
+  // E9. Phone-size screenshots for a visual check (saved next to this script, git-ignored).
+  const phone = await customer();
+  await phone.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  for (const [name, url] of [['home', `${BASE}/`], ['product', SIZES], ['category', `${BASE}/collections/iron-tawa/`], ['cart', `${BASE}/cart/`]]) {
+    await open(phone, url);
+    if (name === 'product') await phone.click('.buybar .btn:not(.alt)');
+    await phone.screenshot({ path: new URL(`./shot-${name}.png`, import.meta.url).pathname, fullPage: name !== 'home' });
+  }
+  const overflow = await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  check('Phone: cart page does not scroll sideways', !overflow);
+
   // 9. Product deleted in Shopify while in someone's cart, and on listing pages.
   let d = await customer();
   await open(d, P);
@@ -144,6 +280,7 @@ try {
   const all = await (await customer());
   await open(all, `${BASE}/collections/all/`);
   check('Deleted product hidden from category listings', !(await text(all, 'main')).includes('ZZ Test Product'));
+  check('No JavaScript errors on any page', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
 } finally {
   try { run('delete'); } catch {}
   await browser.close();

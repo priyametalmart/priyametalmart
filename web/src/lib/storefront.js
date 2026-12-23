@@ -1,6 +1,6 @@
 // Browser-side Shopify Storefront API calls. The public token is meant to be shipped to browsers.
 import storefront from '@/data/storefront.json';
-import { acceptedAsShown, toLiveVariant } from '@/lib/live-core';
+import { acceptedAsShown, isVariantId, toLiveVariant } from '@/lib/live-core';
 
 export async function storefrontQuery(query, variables) {
   const res = await fetch(`https://${storefront.domain}/api/${storefront.apiVersion}/graphql.json`, {
@@ -15,11 +15,13 @@ export async function storefrontQuery(query, variables) {
 
 const VARIANT = 'id availableForSale quantityAvailable price { amount } compareAtPrice { amount }';
 
-// Live data for specific variants. Map of id -> live variant, or null if it was deleted or unpublished.
+// Live data for specific variants. Map of id -> live variant, or null if it was deleted, unpublished or
+// isn't a valid variant id.
 export async function fetchVariants(ids) {
-  const out = new Map();
-  for (let i = 0; i < ids.length; i += 250) {
-    const chunk = ids.slice(i, i + 250);
+  const out = new Map(ids.filter((id) => !isVariantId(id)).map((id) => [id, null]));
+  const valid = ids.filter(isVariantId);
+  for (let i = 0; i < valid.length; i += 250) {
+    const chunk = valid.slice(i, i + 250);
     const data = await storefrontQuery(`query($ids: [ID!]!) { nodes(ids: $ids) { ... on ProductVariant { ${VARIANT} } } }`, { ids: chunk });
     chunk.forEach((id, n) => out.set(id, toLiveVariant(data.nodes[n])));
   }

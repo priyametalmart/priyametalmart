@@ -18,6 +18,10 @@ export function summarize(variants) {
   };
 }
 
+// Shopify rejects a whole query if one id is malformed, so ids are checked before asking (a damaged saved
+// cart must not block checkout for the other items).
+export const isVariantId = (id) => typeof id === 'string' && /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(id);
+
 // Converts a Storefront API ProductVariant into the site's shape.
 // `limit` is the most a customer may buy, or null when Shopify isn't counting stock for it.
 export function toLiveVariant(v) {

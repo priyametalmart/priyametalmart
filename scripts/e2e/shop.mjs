@@ -1,6 +1,8 @@
 // Test-only helper: creates and changes a temporary product in Shopify for the end-to-end test.
 // Needs `shopify store auth` (see docs/shopify-setup.md).
 // Usage: node shop.mjs create | price <n> | stock <n> | delete | info
+// `create` makes two products: "ZZ Test Product" (one variant, ₹100, MRP ₹150, 2 in stock) and "ZZ Sizes Test"
+// (8 inch ₹200 with 3 in stock, 10 inch ₹300 sold out, 12 inch ₹400 not stock-tracked). `delete` removes both.
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { admin } from '../shopify/lib/admin.mjs';
 
@@ -23,9 +25,22 @@ if (cmd === 'create') {
   }, { mutation: true }).productSet.product;
   admin(`mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`,
     { id: r.id, input: [{ publicationId: pub.id }] }, { mutation: true });
+  const size = (name, price, tracked, quantity) => ({ optionValues: [{ optionName: 'Size', name }], price, inventoryItem: { tracked },
+    ...(tracked ? { inventoryQuantities: [{ locationId: loc.id, name: 'available', quantity }] } : {}) });
+  const sizes = admin(`mutation($p: ProductSetInput!) { productSet(synchronous: true, input: $p) { product { id handle } userErrors { field message } } }`, {
+    p: {
+      title: 'ZZ Sizes Test (delete me)', handle: 'zz-sizes-test-delete-me', status: 'ACTIVE', vendor: 'Priya Metal Mart', tags: ['e2e-test'],
+      productOptions: [{ name: 'Size', values: [{ name: '8 inch' }, { name: '10 inch' }, { name: '12 inch' }] }],
+      variants: [size('8 inch', '200.00', true, 3), size('10 inch', '300.00', true, 0), size('12 inch', '400.00', false)],
+    },
+  }, { mutation: true }).productSet.product;
+  for (const id of [r.id, sizes.id]) {
+    admin(`mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`,
+      { id, input: [{ publicationId: pub.id }] }, { mutation: true });
+  }
   const v = r.variants.nodes[0];
-  writeFileSync(STATE, JSON.stringify({ productId: r.id, handle: r.handle, variantId: v.id, inventoryItemId: v.inventoryItem.id, locationId: loc.id }));
-  console.log('created', r.handle, v.id, 'published to', pub.name);
+  writeFileSync(STATE, JSON.stringify({ productId: r.id, handle: r.handle, variantId: v.id, inventoryItemId: v.inventoryItem.id, locationId: loc.id, sizesProductId: sizes.id }));
+  console.log('created', r.handle, v.id, 'and', sizes.handle, 'published to', pub.name);
 } else if (cmd === 'price') {
   const s = st();
   admin(`mutation($p: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $p, variants: $v) { userErrors { message } } }`,
@@ -41,7 +56,9 @@ if (cmd === 'create') {
   console.log('stock', cur, '->', arg);
 } else if (cmd === 'delete') {
   if (!existsSync(STATE)) { console.log('nothing to delete'); process.exit(0); }
-  admin(`mutation($id: ID!) { productDelete(input: { id: $id }) { deletedProductId userErrors { message } } }`, { id: st().productId }, { mutation: true });
+  for (const id of [st().productId, st().sizesProductId].filter(Boolean)) {
+    admin(`mutation($id: ID!) { productDelete(input: { id: $id }) { deletedProductId userErrors { message } } }`, { id }, { mutation: true });
+  }
   rmSync(STATE);
   console.log('deleted');
 } else if (cmd === 'info') {
