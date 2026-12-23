@@ -7,18 +7,29 @@ Changes appear on the website **within about an hour**, and you don't need to co
 
 Do these in order. Until step 1 is done, the checkout asks for a password and nobody can buy.
 
-1. **Choose a plan.** Click **Select a plan** in the banner at the top of the admin.
-2. **Store address.** **Settings > General > Store details.** Add the shop address and GST number. It appears on invoices.
-3. **Payments.** **Settings > Payments.** Set up a payment provider. You need PAN, GST and bank details.
-4. **Shipping.** **Settings > Shipping and delivery > General shipping rates.** There is one rate now, ₹379
-   named "मानक". Rename it (for example "Standard delivery"), set your real price, and add a free-shipping
-   rate above an order value if you want one.
-5. **Taxes.** **Settings > Taxes and duties.** Check the GST settings. Prices are entered including tax.
-6. **Policies.** **Settings > Policies.** Only the privacy policy is written. Write or generate the
-   refund, shipping and terms of service policies.
+1. **Choose a plan.** Accept the store transfer email, then pick a plan. Basic is enough for this shop.
+2. **Store address.** **Settings > General > Store details.** Add the shop address, phone and email.
+   Automated policies and the checkout use these details.
+3. **Payments (Razorpay).** Shopify Payments is not available in India, so use Razorpay.
+   - Create a Razorpay account at razorpay.com and finish KYC (PAN, GST, bank account). Wait until it is activated.
+   - In Shopify: **Settings > Payments**. Under **More ways to pay**, click **+ Method**, then **Search by provider**.
+     Search **01 Cards, UPI, NB, Wallets by Razorpay**, select it and click **Install**, then **Install** again.
+   - Click **I am an existing user**, then **Login** with your Razorpay account, and click **Activate**.
+   - Customers then see **Razorpay Secure (UPI, Card, Int'l Card, Apple Pay)** at checkout.
+4. **Shipping.** **Settings > Shipping and delivery**, then click the shipping profile. There is one rate now,
+   ₹379 named "मानक". Click the **⋯** next to it, then **Edit shipping option**. Change **Name** (for example
+   "Standard delivery") and **Price**. To give free shipping on big orders, tick **Offer free shipping** and
+   enter the minimum order amount. Click **Done**, then **Save**.
+5. **Taxes (GST).** **Settings > Taxes and duties > India.** Shopify fills in default GST rates, which are only a
+   starting point. Check them with your accountant. Shopify does not make GST invoices, so install a GST invoice app
+   from the Shopify App Store if you need them.
+6. **Policies.** **Settings > Policies.** Only the privacy policy is written. Under **Written policies**, open
+   **Return and refund policy**, **Shipping policy** and **Terms of service** one by one, turn on
+   **Use automated policy**, read what it says, and click **Save**. These are templates, not legal advice.
 7. **Contact details.** See "Contact details" below.
-8. **Test order.** Buy one cheap product on the website with a real payment, check the order arrives under
-   **Orders**, then refund it.
+8. **Test order.** **Settings > Payments**, open the Razorpay method, turn on **Test mode**, click **Save**. Buy one
+   product on the website and pay with UPI ID `success@razorpay`. Check the order appears under **Orders**.
+   Then turn **Test mode** off again and click **Save**. **Real customers can't pay while Test mode is on.**
 
 ## Products
 
