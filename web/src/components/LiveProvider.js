@@ -46,10 +46,13 @@ export function LiveProvider({ children }) {
   return <Ctx.Provider value={{ live, refresh }}>{children}</Ctx.Provider>;
 }
 
+// The live map (variant id -> live variant, null = gone), or null until it has loaded.
+export const useLive = () => useContext(Ctx).live;
+
 // The product with live prices and stock, the built product until live data arrives,
 // or null when the product is no longer for sale.
 export function useLiveProduct(p) {
-  return mergeLive(p, useContext(Ctx).live);
+  return mergeLive(p, useLive());
 }
 
 // Fetch this product's variants fresh when the page opens.

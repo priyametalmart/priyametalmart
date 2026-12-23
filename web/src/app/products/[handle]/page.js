@@ -7,7 +7,9 @@ export const dynamicParams = false;
 export const generateStaticParams = () => products.map((p) => ({ handle: p.handle }));
 export async function generateMetadata({ params }) {
   const p = getProduct((await params).handle);
-  const text = p.description || `Buy ${p.title} online from Priya Metal Mart.`;
+  // Descriptions are HTML once edited in Shopify; search engines and link previews need plain text.
+  const plain = p.description?.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = plain || `Buy ${p.title} online from ${BRAND}.`;
   const description = text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}...` : text;
   return { title: p.title, description, alternates: { canonical: `/products/${p.handle}/` },
     openGraph: { title: p.title, description, url: `/products/${p.handle}/`, images: p.image ? [p.image] : undefined } };

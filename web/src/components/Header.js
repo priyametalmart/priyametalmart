@@ -1,13 +1,15 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-import { BRAND } from '@/lib/data';
+import { useEffect, useState } from 'react';
 import { useCart } from './CartProvider';
 import { CartIcon, HelpIcon, HomeIcon, SearchIcon, ShopIcon } from './Icons';
-import SearchOverlay from './SearchOverlay';
 
-export default function Header() {
+// Loaded only when a visitor opens search, so its product list isn't part of every page.
+const SearchOverlay = dynamic(() => import('./SearchOverlay'), { ssr: false });
+
+export default function Header({ brand }) {
   const { count, toast, setToast } = useCart();
   const path = usePathname();
   const [search, setSearch] = useState(false);
@@ -18,7 +20,7 @@ export default function Header() {
       <p className="announce">Cash on Delivery available across India</p>
       <header className="top">
         <div className="shell top-in">
-          <Link href="/" className="logo">{BRAND}</Link>
+          <Link href="/" className="logo">{brand}</Link>
           <nav className="toplinks" aria-label="Main">
             <Link href="/collections/all/">Shop</Link>
             <Link href="/collections/">Categories</Link>

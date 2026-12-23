@@ -11,6 +11,8 @@ __pycache__/
 
 # Generated from Shopify on every build (web/scripts/sync-shopify.mjs)
 web/src/data/shopify.json
+web/src/data/storefront.json
+web/src/data/search.json
 
 # Client working files (spreadsheets can contain private business data)
 *.xlsx

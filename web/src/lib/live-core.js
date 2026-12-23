@@ -50,14 +50,17 @@ export function mergeLive(p, live) {
   return { ...p, variants, ...summarize(variants) };
 }
 
-const money = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+export const money = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+export const percentOff = (p) => (p.compare && p.price ? Math.round((1 - p.price / p.compare) * 100) : 0);
 
 // Checks the saved cart against live Shopify data. Returns the corrected cart and messages for the customer.
-// `live` maps variant id -> live variant, or null when the variant no longer exists.
+// `live` maps variant id -> live variant, or null when the variant no longer exists. Items whose id isn't in
+// `live` at all (for example added in another tab while the check ran) are kept as they are.
 export function reconcileCart(items, live) {
   const notices = [];
   const next = [];
   for (const item of items) {
+    if (!live.has(item.variantId)) { next.push(item); continue; }
     const name = item.variantTitle ? `${item.title} (${item.variantTitle})` : item.title;
     const l = live.get(item.variantId);
     if (!l) { notices.push(`${name} is no longer available, so we removed it from your cart.`); continue; }
@@ -74,4 +77,12 @@ export function reconcileCart(items, live) {
     next.push({ ...item, qty, price, limit: l.limit });
   }
   return { items: next, notices };
+}
+
+// True when Shopify's new cart (the cartCreate result) holds exactly the lines the customer saw: nothing
+// dropped, no quantity changed, no warnings. Only then may the customer be sent to pay.
+export function acceptedAsShown(items, result) {
+  if (!result?.cart || result.userErrors?.length || result.warnings?.length) return false;
+  const got = new Map(result.cart.lines.nodes.map((l) => [l.merchandise.id, l.quantity]));
+  return got.size === items.length && items.every((i) => got.get(i.variantId) === i.qty);
 }

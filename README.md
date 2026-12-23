@@ -23,10 +23,9 @@ their edits go live without a developer. See [docs/client-guide.md](docs/client-
 │   └── test/               Unit tests (node --test)
 ├── infra/rebuild-relay/    Cloudflare Worker: Shopify webhooks + hourly cron -> rebuild
 ├── scripts/e2e/            End-to-end test against the real store (creates a temporary product)
-├── scripts/shopify/        Admin scripts: one-time catalog import and content setup
+├── scripts/shopify/        Admin scripts: content setup and the Admin API helper
 ├── docs/                   Architecture, setup and client guides
 │   └── client/             Documents sent to the client
-├── archive/                Retired preview and scraping pipeline, kept for reference
 └── .github/workflows/      Build and deploy automation
 ```
 
@@ -47,7 +46,7 @@ npm run dev                     # pulls data from Shopify, then serves http://lo
 | `npm run build` | Sync from Shopify and build the static site into `out/` |
 | `npm run serve` | Serve the built `out/` folder locally |
 | `npm run deploy` | Build and deploy to Cloudflare Pages (needs `wrangler login`) |
-| `npm run sync` | Only refresh `src/data/shopify.json` from Shopify |
+| `npm run sync` | Only refresh the data files in `src/data/` from Shopify |
 | `npm test` | Unit tests for prices, stock and cart checks |
 
 ## Documentation

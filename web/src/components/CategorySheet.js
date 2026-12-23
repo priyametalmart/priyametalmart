@@ -1,10 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { menu } from '@/lib/data';
 import { CloseIcon } from './Icons';
 
-export default function CategorySheet({ current }) {
+export default function CategorySheet({ current, menu }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;

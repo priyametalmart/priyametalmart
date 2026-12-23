@@ -34,10 +34,11 @@ Run them from the repository root after `shopify store auth`.
 
 | Script | Purpose | Safe to re-run |
 | --- | --- | --- |
-| `node scripts/shopify/import-catalog.mjs` | One-time seed of collections and the 407 products from `scripts/shopify/seed/catalog.json`, published to the Headless channel | Refuses if the store already has products (`--force` overrides it, which **overwrites client edits**). `--dry-run` previews the first product. |
 | `node scripts/shopify/setup-content.mjs` | Creates the `site_settings` and `home_banner` metaobject definitions and their first entries | Yes. Existing entries are left as they are. |
 
-### What the seed imported (21 Nov 2026)
+### What the one-time import loaded (21 Nov 2026)
+
+The import script and its seed file were removed once Shopify became the source of truth (git history keeps them).
 
 - 407 products with title, photo, selling price and MRP (compare-at price), all active and published.
 - 13 category collections plus **Best Sellers**.
@@ -45,7 +46,8 @@ Run them from the repository root after `shopify store auth`.
   - `sizes-pending` (75 products): several sizes on the reference site. Imported with the lowest price, so the client must add the sizes as variants.
   - `check-mrp` (2 products): the MRP looks wrong (4× or more the selling price).
   - `mrp-missing` (3 products): no MRP.
-- Stock: sold-out items are tracked at 0. Everything else is untracked (always buyable) until the client enters quantities.
+- Stock: sold-out items are tracked at 0. Everything else is untracked (always buyable) until the client enters quantities
+  (45 of 407 tracked on 23 Dec 2026).
 
 ## Before handing the store to the client
 

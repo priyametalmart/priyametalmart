@@ -3,16 +3,20 @@ import Hero from '@/components/Hero';
 import { CashIcon, ReturnIcon, TruckIcon } from '@/components/Icons';
 import ProductCard from '@/components/ProductCard';
 import Rail from '@/components/Rail';
-import { bestSelling, collectionProducts, getCollection, getProducts, menu, percentOff, promoBanners, settings } from '@/lib/data';
+import { bestSelling, collectionProducts, getCollection, getProducts, menu, promoBanners, settings } from '@/lib/data';
+import { percentOff } from '@/lib/live-core';
+
+// Products shown on the home page: priced, in stock, and not cleavers (their photos don't suit the home page).
+const showcase = (p) => p.price && !p.soldOut && !/cleaver/.test(p.handle);
 
 export default function Home() {
-  const priced = collectionProducts('all').filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle));
-  const best = collectionProducts('best-sellers').filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle)).slice(0, 4);
+  const priced = collectionProducts('all').filter(showcase);
+  const best = collectionProducts('best-sellers').filter(showcase).slice(0, 4);
   const used = new Set(best.map((p) => p.handle));
   // Popular = Shopify's real best-selling order (excluding the hand-picked Best sellers above).
-  const ranked = getProducts(bestSelling).filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle));
+  const ranked = getProducts(bestSelling).filter(showcase);
   const popular = [...ranked, ...priced].filter((p, i, a) => !used.has(p.handle) && a.findIndex((x) => x.handle === p.handle) === i).slice(0, 8);
-  const top = Math.max(...priced.map(percentOff));
+  const top = Math.max(0, ...priced.map(percentOff));
   const kadai = getCollection('iron-kadai') ?? menu[0];
   return (
     <>
@@ -44,12 +48,12 @@ export default function Home() {
         <div className="grid">{best.map((p) => <ProductCard key={p.handle} p={p} />)}</div>
       </section>
 
-      <section className="shell home-list">
+      {top > 0 && kadai && <section className="shell home-list">
         <div className="split">
           <div className="split-copy"><h2>Up to {top}% off selected products</h2><p>Offers across the store.</p><Link className="btn lightbtn" href="/collections/all/">Shop offers</Link></div>
           <div className="split-art"><img src={kadai.image} alt={kadai.short || 'Iron kadai'} loading="lazy" /></div>
         </div>
-      </section>
+      </section>}
 
       <section className="shell home-list" id="popular-products">
         <div className="head"><h2>Popular products</h2><Link href="/collections/all/">View all</Link></div>

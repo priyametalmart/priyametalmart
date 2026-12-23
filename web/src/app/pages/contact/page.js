@@ -17,7 +17,7 @@ export default function Contact() {
         </p>
       )}
       {address && <p><b>Location</b><br />{BRAND}, {address}</p>}
-      <ContactForm />
+      <ContactForm whatsapp={whatsapp} email={email} />
     </div>
   );
 }

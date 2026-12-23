@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mergeLive, reconcileCart, summarize, toLiveVariant } from '../src/lib/live-core.js';
+import { acceptedAsShown, mergeLive, money, percentOff, reconcileCart, summarize, toLiveVariant } from '../src/lib/live-core.js';
 
 const v = (id, price, available = true, extra = {}) => ({ id, price, compare: null, available, limit: null, ...extra });
 const item = (variantId, qty, price, extra = {}) => ({ variantId, qty, price, title: `Item ${variantId}`, variantTitle: null, ...extra });
@@ -63,7 +63,37 @@ test('reconcileCart: removes deleted and sold-out items, updates prices, caps qu
   assert.match(r.notices[3], /Only 2/);
 });
 
-test('reconcileCart: an item missing from the live map is treated as no longer available', () => {
-  const r = reconcileCart([item('a', 1, 100)], new Map());
+test('reconcileCart: a variant Shopify reports as gone (null) is removed with a message', () => {
+  const r = reconcileCart([item('a', 1, 100)], new Map([['a', null]]));
   assert.equal(r.items.length, 0);
+  assert.match(r.notices[0], /no longer available/);
+});
+
+test('reconcileCart: keeps items the check did not cover (added in another tab meanwhile)', () => {
+  const r = reconcileCart([item('a', 1, 100), item('new', 2, 50)], new Map([['a', v('a', 100)]]));
+  assert.deepEqual(r.notices, []);
+  assert.deepEqual(r.items.map((i) => [i.variantId, i.qty]), [['a', 1], ['new', 2]]);
+});
+
+const cartResult = (lines, extra = {}) => ({
+  cart: { checkoutUrl: 'https://shop/checkout', lines: { nodes: lines.map(([id, quantity]) => ({ quantity, merchandise: { id } })) } },
+  userErrors: [], warnings: [], ...extra,
+});
+
+test('acceptedAsShown: only an exact match may go to payment', () => {
+  const items = [item('a', 2, 100), item('b', 1, 50)];
+  assert.equal(acceptedAsShown(items, cartResult([['a', 2], ['b', 1]])), true);
+  assert.equal(acceptedAsShown(items, cartResult([['a', 2]])), false, 'a line was dropped');
+  assert.equal(acceptedAsShown(items, cartResult([['a', 1], ['b', 1]])), false, 'Shopify lowered a quantity');
+  assert.equal(acceptedAsShown(items, cartResult([['a', 2], ['b', 1]], { warnings: [{ code: 'MERCHANDISE_OUT_OF_STOCK' }] })), false);
+  assert.equal(acceptedAsShown(items, cartResult([['a', 2], ['b', 1]], { userErrors: [{ code: 'INVALID' }] })), false);
+  assert.equal(acceptedAsShown(items, { cart: null, userErrors: [], warnings: [] }), false, 'no cart at all');
+  assert.equal(acceptedAsShown(items, cartResult([['a', 2], ['b', 1], ['c', 1]])), false, 'an extra line appeared');
+});
+
+test('money and percentOff', () => {
+  assert.equal(money(1234.5), '₹1,234.5');
+  assert.equal(money('99'), '₹99');
+  assert.equal(percentOff({ price: 75, compare: 100 }), 25);
+  assert.equal(percentOff({ price: 75, compare: null }), 0);
 });

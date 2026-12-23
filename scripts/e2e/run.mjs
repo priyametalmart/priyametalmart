@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core';
 const BASE = process.env.E2E_BASE ?? 'https://dev.priyametalmart.pages.dev';
 const P = `${BASE}/products/zz-test-product-delete-me/`;
 const run = (...a) => execFileSync(process.execPath, [new URL('./shop.mjs', import.meta.url).pathname, ...a.map(String)], { encoding: 'utf8' }).trim();
-const sf = JSON.parse((await import('node:fs')).readFileSync(new URL('../../web/src/data/shopify.json', import.meta.url), 'utf8')).storefront;
+const sf = JSON.parse((await import('node:fs')).readFileSync(new URL('../../web/src/data/storefront.json', import.meta.url), 'utf8'));
 const VID = JSON.parse((await import('node:fs')).readFileSync(new URL('./state.json', import.meta.url), 'utf8')).variantId;
 const liveVariant = async () => (await (await fetch(`https://${sf.domain}/api/${sf.apiVersion}/graphql.json`, { method: 'POST',
   headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': sf.token },
@@ -106,6 +106,29 @@ try {
   await Promise.all([c.waitForNavigation({ timeout: 20000 }).catch(() => {}), c.click('.summary .btn')]);
   await sleep(2000);
   check('Checkout sends the customer to Shopify', /myshopify\.com/.test(c.url()), c.url().slice(0, 90));
+
+  // 8b. Same shopper, two tabs: each adds something; neither tab may wipe out the other's item.
+  const other = JSON.parse((await import('node:fs')).readFileSync(new URL('../../web/src/data/shopify.json', import.meta.url), 'utf8'))
+    .products.find((p) => p.variants.length === 1 && p.variants[0].available && p.variants[0].price && !p.handle.startsWith('zz-'));
+  const ctx = await browser.createBrowserContext();
+  const t1 = await ctx.newPage(); const t2 = await ctx.newPage();
+  // A person uses one tab at a time; a background tab counts as hidden, so bring each to the front first.
+  await t1.bringToFront(); await open(t1, P);
+  await t2.bringToFront(); await open(t2, `${BASE}/products/${other.handle}/`);
+  await t1.bringToFront(); await t1.click('.buybar .btn:not(.alt)');
+  await sleep(500);
+  await t2.bringToFront(); await t2.click('.buybar .btn:not(.alt)');
+  await open(t2, `${BASE}/cart/`);
+  check('Two tabs: the cart keeps items added in both', (await t2.$$('.line')).length === 2, `${(await t2.$$('.line')).length} lines`);
+
+  // 8c. Search suggestions show the live price (the built page says ₹100, Shopify says ₹120).
+  await t1.bringToFront(); await open(t1, `${BASE}/`);
+  await t1.click('.topicons button[aria-label="Search"]');
+  await t1.waitForSelector('.search-form input');
+  await t1.type('.search-form input', 'ZZ Test');
+  await sleep(1500);
+  const hit = await text(t1, '.search-results');
+  check('Search suggestion shows the live price ₹120', hit.includes('₹120') && !hit.includes('₹100'), hit.replace(/\n/g, ' '));
 
   // 9. Product deleted in Shopify while in someone's cart, and on listing pages.
   let d = await customer();

@@ -1,11 +1,8 @@
 'use client';
-import { settings } from '@/lib/data';
-
 // A static site cannot send email itself, so the form opens WhatsApp (or the visitor's email app)
 // with the message already filled in.
-export default function ContactForm() {
-  const wa = settings.whatsapp?.replace(/\D/g, '');
-  const email = settings.email;
+export default function ContactForm({ whatsapp, email }) {
+  const wa = whatsapp?.replace(/\D/g, '');
   if (!wa && !email) return null;
 
   const send = (e) => {

@@ -1,6 +1,6 @@
 // Browser-side Shopify Storefront API calls. The public token is meant to be shipped to browsers.
-import { storefront } from '@/lib/data';
-import { toLiveVariant } from '@/lib/live-core';
+import storefront from '@/data/storefront.json';
+import { acceptedAsShown, toLiveVariant } from '@/lib/live-core';
 
 export async function storefrontQuery(query, variables) {
   const res = await fetch(`https://${storefront.domain}/api/${storefront.apiVersion}/graphql.json`, {
@@ -47,17 +47,8 @@ export async function createCheckout(items) {
     cart { checkoutUrl lines(first: 100) { nodes { quantity merchandise { ... on ProductVariant { id } } } } }
     userErrors { code message } warnings { code message } } }`,
   { lines: items.map((i) => ({ merchandiseId: i.variantId, quantity: i.qty })) });
-  const r = data.cartCreate;
-  if (!r.cart || r.userErrors.length || r.warnings.length) {
-    const e = new Error('Some items in your cart changed. Please check your cart and try again.');
-    e.changed = true;
-    throw e;
+  if (!acceptedAsShown(items, data.cartCreate)) {
+    throw Object.assign(new Error('Some items in your cart changed. Please check your cart and try again.'), { changed: true });
   }
-  const got = new Map(r.cart.lines.nodes.map((l) => [l.merchandise.id, l.quantity]));
-  if (items.some((i) => got.get(i.variantId) !== i.qty)) {
-    const e = new Error('Some items in your cart changed. Please check your cart and try again.');
-    e.changed = true;
-    throw e;
-  }
-  return r.cart.checkoutUrl;
+  return data.cartCreate.cart.checkoutUrl;
 }

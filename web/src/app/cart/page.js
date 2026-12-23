@@ -1,31 +1,31 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
-import { money } from '@/lib/data';
-import { reconcileCart } from '@/lib/live-core';
+import { money } from '@/lib/live-core';
 import { createCheckout, fetchVariants } from '@/lib/storefront';
 
 export default function Cart() {
-  const { items, setQty, remove, replace, total } = useCart();
+  const { items, setQty, remove, reconcile, total } = useCart();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [notices, setNotices] = useState([]);
 
   // Checks the cart against live Shopify prices and stock. Returns true if nothing had to change.
   const verify = async (list) => {
-    const result = reconcileCart(list, await fetchVariants(list.map((i) => i.variantId)));
-    if (result.notices.length) { replace(result.items); setNotices(result.notices); }
+    const found = reconcile(await fetchVariants(list.map((i) => i.variantId)));
+    if (found.length) setNotices(found);
     document.documentElement.dataset.cart = 'checked'; // lets tests and monitoring see the check ran
-    return !result.notices.length;
+    return !found.length;
   };
 
-  // Check once when the cart opens (after the saved cart has loaded).
+  // Check once when the cart opens, as soon as the saved cart has loaded. Runs only when the set of items
+  // changes; `verify` applies its result to the latest cart, so it needs no other dependency.
   const ids = items.map((i) => i.variantId).join();
-  const [checked, setChecked] = useState(false);
+  const checked = useRef(false);
   useEffect(() => {
-    if (checked || !items.length) return;
-    setChecked(true);
+    if (checked.current || !ids) return;
+    checked.current = true;
     verify(items).catch(() => {});
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
 

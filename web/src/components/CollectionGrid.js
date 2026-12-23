@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { mergeLive } from '@/lib/live-core';
 import CategorySheet from './CategorySheet';
+import { useLive } from './LiveProvider';
 import ProductCard from './ProductCard';
 
 const STEP = 24;
@@ -11,15 +13,18 @@ const SORTS = {
   'title-asc': (a, b) => a.title.localeCompare(b.title),
 };
 
-export default function CollectionGrid({ items, handle }) {
+export default function CollectionGrid({ items, handle, menu }) {
+  const live = useLive();
+  // Products deleted or unpublished since the build don't count.
+  const count = live ? items.filter((p) => mergeLive(p, live)).length : items.length;
   const [sort, setSort] = useState('featured');
   const [shown, setShown] = useState(STEP);
   const sorted = useMemo(() => [...items].sort(SORTS[sort]), [items, sort]);
   return (
     <>
       <div className="listbar">
-        <CategorySheet current={handle} />
-        <span className="count">{items.length} {items.length === 1 ? 'product' : 'products'}</span>
+        <CategorySheet current={handle} menu={menu} />
+        <span className="count">{count} {count === 1 ? 'product' : 'products'}</span>
         <label><span className="vh">Sort by</span>
           <select value={sort} onChange={(e) => { setSort(e.target.value); setShown(STEP); }}>
             <option value="featured">Featured</option>

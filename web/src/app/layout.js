@@ -23,7 +23,7 @@ export const viewport = { width: 'device-width', initialScale: 1, viewportFit: '
 export default function RootLayout({ children }) {
   return (
     <html lang="en"><body><LiveProvider><CartProvider>
-      <Header /><main>{children}</main><Footer />
+      <Header brand={BRAND} /><main>{children}</main><Footer />
     </CartProvider></LiveProvider></body></html>
   );
 }

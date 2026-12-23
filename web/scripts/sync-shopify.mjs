@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Downloads the catalog and editable content from Shopify's Storefront API into
-// src/data/shopify.json, which the static build reads. Runs before `dev` and `build`.
+// Downloads the catalog and editable content from Shopify's Storefront API. Runs before `dev` and `build`.
+// - src/data/shopify.json: everything, for pre-rendering pages (never sent to browsers as a whole).
+// - src/data/storefront.json: the public Storefront access, for the browser's live checks and checkout.
+// - src/data/search.json: a slim product list for search, loaded only when a visitor searches.
 //
 // Needs SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_PUBLIC_TOKEN (from .env.local or the environment).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/data/shopify.json');
+const STOREFRONT_OUT = join(ROOT, 'src/data/storefront.json');
+const SEARCH_OUT = join(ROOT, 'src/data/search.json');
 const API_VERSION = '2026-10';
 const IMAGE_WIDTH = 900;
 
@@ -99,8 +103,6 @@ const banners = (await metaobjects('home_banner')).sort((a, b) => Number(a.posit
 const num = (m) => (m ? Number(m.amount) : null);
 const data = {
   syncedAt: new Date().toISOString(),
-  // The public Storefront token is designed to be shipped to browsers; the cart uses it for checkout.
-  storefront: { domain: DOMAIN, token: TOKEN, apiVersion: API_VERSION },
   shop: { name: shop.name },
   settings,
   banners,
@@ -131,6 +133,17 @@ const data = {
   bestSelling: bestSelling.nodes.map((p) => p.handle),
 };
 
+// The public Storefront token is designed to be shipped to browsers.
+const storefrontAccess = { domain: DOMAIN, token: TOKEN, apiVersion: API_VERSION };
+const search = data.products.map((p) => ({
+  handle: p.handle,
+  title: p.title,
+  image: p.images[0]?.url ?? null,
+  variants: p.variants.map(({ id, price, compare, available }) => ({ id, price, compare, available })),
+}));
+
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(data));
+writeFileSync(STOREFRONT_OUT, JSON.stringify(storefrontAccess));
+writeFileSync(SEARCH_OUT, JSON.stringify(search));
 console.log(`Synced ${data.products.length} products, ${data.collections.length} collections, ${data.banners.length} banners from ${DOMAIN}`);

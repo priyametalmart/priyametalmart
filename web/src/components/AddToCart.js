@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { money } from '@/lib/data';
+import { money } from '@/lib/live-core';
 import { useCart } from './CartProvider';
 import { useFreshVariants, useLiveProduct } from './LiveProvider';
 

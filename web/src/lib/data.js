@@ -7,7 +7,6 @@ import { summarize } from '@/lib/live-core';
 
 export const BRAND = shopify.shop.name;
 export const settings = shopify.settings;
-export const storefront = shopify.storefront;
 // Handles ordered by real sales in Shopify (falls back to catalogue order before the first sales).
 export const bestSelling = shopify.bestSelling ?? [];
 
@@ -67,6 +66,3 @@ export const policies = POLICY_TITLES.map(([handle, title]) => {
   const p = shopify.policies.find((x) => x.handle === handle);
   return { handle, title: p?.title ?? title, html: p?.body ?? null };
 });
-
-export const money = (n) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-export const percentOff = (p) => (p.compare && p.price ? Math.round((1 - p.price / p.compare) * 100) : 0);

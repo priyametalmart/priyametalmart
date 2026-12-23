@@ -17,8 +17,3 @@ function readEnv(file) {
 const env = { ...readEnv(join(ROOT, 'web/.env.local')), ...process.env };
 export const STORE_DOMAIN = env.SHOPIFY_STORE_DOMAIN;
 if (!STORE_DOMAIN) throw new Error('SHOPIFY_STORE_DOMAIN is not set. Set it in web/.env.local (see web/.env.example).');
-
-// Images are fetched by Shopify from the current preview site during import.
-export const IMAGE_BASE_URL = env.IMPORT_IMAGE_BASE_URL || 'https://priyametalmart.pages.dev';
-export const CATALOG_FILE = join(ROOT, 'scripts/shopify/seed/catalog.json');
-export const VENDOR = 'Priya Metal Mart';

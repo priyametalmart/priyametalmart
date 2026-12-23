@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { money, percentOff } from '@/lib/data';
+import { money, percentOff } from '@/lib/live-core';
 import { useCart } from './CartProvider';
 import { useLiveProduct } from './LiveProvider';
 
