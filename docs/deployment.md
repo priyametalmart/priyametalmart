@@ -1,6 +1,11 @@
 # Deployment
 
-The site is a static build (`web/out/`) hosted on Cloudflare Pages, in the project `priyametalmart`.
+The site is a static build (`web/out/`) hosted on Cloudflare Pages, in the project `priyametalmart` on the
+client's Cloudflare account (priyametalmart123@gmail.com).
+
+The project is a classic Pages project. Newer Wrangler versions try to create Workers projects instead, so it
+was created once with `wrangler pages project create priyametalmart --production-branch main --force`.
+Deploys to an existing project don't need `--force`.
 
 ## Manual deploy
 
@@ -14,7 +19,7 @@ npm run deploy
 
 `.github/workflows/deploy.yml` builds from live Shopify data and deploys. It runs:
 
-- on every push to `main`
+- on every push to `main` (live site) and `dev` (preview at `dev.priyametalmart.pages.dev`)
 - every hour, so the owner's edits go live without a developer
 - on demand from **Actions > Deploy storefront > Run workflow**
 - when it receives a `shopify-update` event (see "Instant updates" below)

@@ -1,7 +1,9 @@
 # Builds the storefront from live Shopify data and deploys it to Cloudflare Pages.
 #
-# Runs on every push to main, every hour (so edits made in Shopify go live on their own),
-# on demand from the Actions tab, and when Shopify Flow sends a "shopify-update" event.
+# Push to main: deploys the live site (priyametalmart.pages.dev).
+# Push to dev:  deploys a preview (dev.priyametalmart.pages.dev) to check before merging.
+# Also every hour on main (so edits made in Shopify go live on their own), on demand from the
+# Actions tab, and when Shopify Flow sends a "shopify-update" event.
 #
 # Repository settings needed (Settings > Secrets and variables > Actions):
 #   Secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SHOPIFY_STOREFRONT_PUBLIC_TOKEN
@@ -10,7 +12,7 @@ name: Deploy storefront
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
@@ -18,7 +20,7 @@ on:
     types: [shopify-update]
 
 concurrency:
-  group: deploy
+  group: deploy-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -59,7 +61,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: env.CAN_DEPLOY == 'true'
-        run: npx --yes wrangler@4 pages deploy out --project-name priyametalmart --branch main
+        run: npx --yes wrangler@4 pages deploy out --project-name priyametalmart --branch ${{ github.ref_name }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
