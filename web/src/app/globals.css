@@ -138,3 +138,6 @@ h1,h2 { font-weight:400; letter-spacing:-.015em; line-height:1.15; } h2 { font-s
 .sizes input:focus-visible + span { outline:2px solid var(--copper); outline-offset:2px; }
 .sizes .out span { opacity:.5; cursor:not-allowed; text-decoration:line-through; }
 .checkout-error { color:var(--sale); margin-top:8px; }
+.cart-notices { list-style:none; margin:0 0 16px; padding:12px 14px; border-radius:10px; background:#fff4e5; border:1px solid #f0c98a; font-size:.92rem; }
+.cart-notices li + li { margin-top:6px; }
+.stock-note { color:var(--sale); font-weight:600; margin:6px 0 0; }

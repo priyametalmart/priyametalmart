@@ -2,8 +2,9 @@
 #
 # Push to main: deploys the live site (priyametalmart.pages.dev).
 # Push to dev:  deploys a preview (dev.priyametalmart.pages.dev) to check before merging.
-# Also every hour on main (so edits made in Shopify go live on their own), on demand from the
-# Actions tab, and when Shopify Flow sends a "shopify-update" event.
+# Shopify changes: the rebuild relay (infra/rebuild-relay, a Cloudflare Worker) sends a
+# "shopify-update" event within seconds of a product, collection or stock change, and once an hour.
+# The schedule below is a second safety net. Also runs on demand from the Actions tab.
 #
 # Repository settings needed (Settings > Secrets and variables > Actions):
 #   Secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SHOPIFY_STOREFRONT_PUBLIC_TOKEN
@@ -14,7 +15,7 @@ on:
   push:
     branches: [main, dev]
   schedule:
-    - cron: '0 * * * *'
+    - cron: '30 */6 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [shopify-update]
@@ -49,6 +50,10 @@ jobs:
 
       - run: npm ci
         if: env.CAN_DEPLOY == 'true' || github.event_name != 'schedule'
+
+      - name: Test
+        if: env.CAN_DEPLOY == 'true' || github.event_name != 'schedule'
+        run: npm test && (cd ../infra/rebuild-relay && npm test)
 
       - name: Build from Shopify
         if: env.CAN_DEPLOY == 'true' || github.event_name != 'schedule'

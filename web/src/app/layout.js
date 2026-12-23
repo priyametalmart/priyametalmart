@@ -4,6 +4,7 @@ import './globals.css';
 import { CartProvider } from '@/components/CartProvider';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { LiveProvider } from '@/components/LiveProvider';
 import { BRAND } from '@/lib/data';
 import { INDEXABLE, SITE_URL } from '@/lib/site';
 
@@ -21,8 +22,8 @@ export const viewport = { width: 'device-width', initialScale: 1, viewportFit: '
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en"><body><CartProvider>
+    <html lang="en"><body><LiveProvider><CartProvider>
       <Header /><main>{children}</main><Footer />
-    </CartProvider></body></html>
+    </CartProvider></LiveProvider></body></html>
   );
 }

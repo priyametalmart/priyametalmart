@@ -3,13 +3,15 @@ import Hero from '@/components/Hero';
 import { CashIcon, ReturnIcon, TruckIcon } from '@/components/Icons';
 import ProductCard from '@/components/ProductCard';
 import Rail from '@/components/Rail';
-import { collectionProducts, getCollection, menu, percentOff, promoBanners, settings } from '@/lib/data';
+import { bestSelling, collectionProducts, getCollection, getProducts, menu, percentOff, promoBanners, settings } from '@/lib/data';
 
 export default function Home() {
   const priced = collectionProducts('all').filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle));
   const best = collectionProducts('best-sellers').filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle)).slice(0, 4);
   const used = new Set(best.map((p) => p.handle));
-  const popular = priced.filter((p) => !used.has(p.handle)).slice(0, 8);
+  // Popular = Shopify's real best-selling order (excluding the hand-picked Best sellers above).
+  const ranked = getProducts(bestSelling).filter((p) => p.price && !p.soldOut && !/cleaver/.test(p.handle));
+  const popular = [...ranked, ...priced].filter((p, i, a) => !used.has(p.handle) && a.findIndex((x) => x.handle === p.handle) === i).slice(0, 8);
   const top = Math.max(...priced.map(percentOff));
   const kadai = getCollection('iron-kadai') ?? menu[0];
   return (

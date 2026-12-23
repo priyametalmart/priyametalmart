@@ -74,7 +74,7 @@ const collections = await paginate('collections', `query($after: String) {
   }
 }`);
 
-const { shop, pages } = await storefront(`{
+const { shop, pages, bestSelling } = await storefront(`{
   shop {
     name
     privacyPolicy { handle title body }
@@ -83,6 +83,7 @@ const { shop, pages } = await storefront(`{
     termsOfService { handle title body }
   }
   pages(first: 100) { nodes { handle title body } }
+  bestSelling: products(first: 50, sortKey: BEST_SELLING) { nodes { handle } }
 }`);
 
 const fieldsOf = (m) => Object.fromEntries(m.fields.map((f) => [f.key, f.reference?.image?.url ?? f.reference?.handle ?? f.value]));
@@ -126,6 +127,8 @@ const data = {
   collections: collections.map((c) => ({ handle: c.handle, title: c.title, image: c.image?.url ?? null, products: c.products.nodes.map((p) => p.handle) })),
   policies: [shop.refundPolicy, shop.privacyPolicy, shop.shippingPolicy, shop.termsOfService].filter(Boolean),
   pages: pages.nodes,
+  // Product handles ordered by real sales (Shopify's own "best selling" ranking).
+  bestSelling: bestSelling.nodes.map((p) => p.handle),
 };
 
 mkdirSync(dirname(OUT), { recursive: true });

@@ -3,10 +3,13 @@
 // src/content/pages.json until the client creates them in Shopify.
 import shopify from '@/data/shopify.json';
 import fallbackPages from '@/content/pages.json';
+import { summarize } from '@/lib/live-core';
 
 export const BRAND = shopify.shop.name;
 export const settings = shopify.settings;
 export const storefront = shopify.storefront;
+// Handles ordered by real sales in Shopify (falls back to catalogue order before the first sales).
+export const bestSelling = shopify.bestSelling ?? [];
 
 // Shopify's built-in "Home page" collection is not used by this site.
 const HIDDEN = new Set(['frontpage']);
@@ -17,9 +20,6 @@ const MENU_ORDER = ['iron-kadai', 'vegetable-cutter', 'rat-trap', 'knife', 'bill
   'pooja-items', 'sieve', 'kitchen-essentials', 'baby-products', 'mortar-and-pestle', 'gardening-tool'];
 
 function toProduct(p) {
-  const buyable = p.variants.filter((v) => v.available);
-  const pool = buyable.length ? buyable : p.variants;
-  const cheapest = pool.reduce((a, b) => (b.price < a.price ? b : a));
   return {
     handle: p.handle,
     title: p.title,
@@ -28,11 +28,8 @@ function toProduct(p) {
     description: p.description,
     options: p.options,
     variants: p.variants,
-    price: cheapest.price,
-    compare: cheapest.compare && cheapest.compare > cheapest.price ? cheapest.compare : null,
-    fromPrice: new Set(pool.map((v) => v.price)).size > 1,
-    soldOut: !buyable.length,
     collections: p.collections,
+    ...summarize(p.variants),
   };
 }
 

@@ -2,8 +2,11 @@
 import Link from 'next/link';
 import { money, percentOff } from '@/lib/data';
 import { useCart } from './CartProvider';
+import { useLiveProduct } from './LiveProvider';
 
-export function Price({ p }) {
+export function Price({ p: built }) {
+  const p = useLiveProduct(built);
+  if (!p) return <p className="price quiet">No longer available</p>;
   if (!p.price) return <p className="price quiet">Price coming soon</p>;
   return (
     <p className="price">
@@ -14,8 +17,10 @@ export function Price({ p }) {
   );
 }
 
-export default function ProductCard({ p }) {
+export default function ProductCard({ p: built }) {
   const { add } = useCart();
+  const p = useLiveProduct(built);
+  if (!p) return null;
   const buyable = p.price && !p.soldOut;
   return (
     <article className="card">
