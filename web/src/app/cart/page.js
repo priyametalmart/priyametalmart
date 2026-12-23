@@ -29,17 +29,22 @@ export default function Cart() {
     verify(items).catch(() => {});
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A ref, not state: repeat clicks arrive before React re-renders the button as disabled.
+  const going = useRef(false);
   const checkout = async () => {
+    if (going.current) return;
+    going.current = true;
     setBusy(true);
     setError(null);
     setNotices([]);
     try {
       // Re-check right before paying, so the customer sees any change before Shopify's checkout.
-      if (!(await verify(items))) { setBusy(false); return; }
+      if (!(await verify(items))) { going.current = false; setBusy(false); return; }
       window.location.href = await createCheckout(items);
     } catch (e) {
       if (e.changed) await verify(items).catch(() => {});
       setError(e.message);
+      going.current = false;
       setBusy(false);
     }
   };

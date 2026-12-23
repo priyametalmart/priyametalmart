@@ -154,8 +154,10 @@ try {
   const radios = await e.$$('.sizes input');
   await radios[2].click();
   await sleep(300);
+  // The quantity is kept when the size changes (it was 3), so 7 more makes 10, past the 8 inch stock of 3.
   for (let i = 0; i < 7; i++) await e.click('.stepper button[aria-label="Increase quantity"]');
-  check('Sizes: 12 inch (not stock-tracked) has no "Only N left" and allows 8', !(await text(e, '.pdp-info')).includes('left') && (await text(e, '.stepper span')) === '8');
+  check('Sizes: 12 inch (not stock-tracked) has no "Only N left" and goes past 3 (to 10)', !(await text(e, '.pdp-info')).includes(' left') && (await text(e, '.stepper span')) === '10',
+    `qty ${await text(e, '.stepper span')}`);
   await e.click('.stepper button[aria-label="Decrease quantity"]');
   for (let i = 0; i < 9; i++) await e.click('.stepper button[aria-label="Decrease quantity"]');
   check('Quantity can\'t go below 1', (await text(e, '.stepper span')) === '1');

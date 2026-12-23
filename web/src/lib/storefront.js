@@ -2,14 +2,17 @@
 import storefront from '@/data/storefront.json';
 import { acceptedAsShown, isVariantId, toLiveVariant } from '@/lib/live-core';
 
+const UNREACHABLE = 'Could not reach the store. Please check your connection and try again.';
+
 export async function storefrontQuery(query, variables) {
+  // No connection throws before any response; it gets the same message as an error answer from Shopify.
   const res = await fetch(`https://${storefront.domain}/api/${storefront.apiVersion}/graphql.json`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': storefront.token },
     body: JSON.stringify({ query, variables }),
-  });
+  }).catch(() => { throw new Error(UNREACHABLE); });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok || json.errors) throw new Error('Could not reach the store. Please check your connection and try again.');
+  if (!res.ok || json.errors) throw new Error(UNREACHABLE);
   return json.data;
 }
 
