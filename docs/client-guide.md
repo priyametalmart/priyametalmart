@@ -127,6 +127,10 @@ When done, remove the tag from the product and **Save**.
 **Track quantity makes the website safe:** it shows "Only 3 left", stops customers ordering more than you have, and
 shows "Sold out" at 0. If Track quantity is off, Shopify treats the product as unlimited.
 
+**Right now only 45 of the 407 products have Track quantity on.** The other 362 can be ordered in any quantity,
+even if you have none. Please go through them before you start selling: in **Products > Inventory**, rows that say
+**Inventory not tracked** need it turned on.
+
 ### Turn on stock tracking for a product
 Open the product. In **Inventory**, tick **Track quantity** and enter the quantity. Leave
 **Sell when out of stock** **off** (otherwise people can order things you don't have). Click **Save**.
