@@ -3,6 +3,23 @@
 Everything on the website is edited in **Shopify** (admin.shopify.com, or the Shopify app on your phone).
 Changes appear on the website **within about an hour**, and you don't need to contact the developer.
 
+## Before you start selling (one time)
+
+Do these in order. Until step 1 is done, the checkout asks for a password and nobody can buy.
+
+1. **Choose a plan.** Click **Select a plan** in the banner at the top of the admin.
+2. **Store address.** **Settings > General > Store details.** Add the shop address and GST number. It appears on invoices.
+3. **Payments.** **Settings > Payments.** Set up a payment provider. You need PAN, GST and bank details.
+4. **Shipping.** **Settings > Shipping and delivery > General shipping rates.** There is one rate now, ₹379
+   named "मानक". Rename it (for example "Standard delivery"), set your real price, and add a free-shipping
+   rate above an order value if you want one.
+5. **Taxes.** **Settings > Taxes and duties.** Check the GST settings. Prices are entered including tax.
+6. **Policies.** **Settings > Policies.** Only the privacy policy is written. Write or generate the
+   refund, shipping and terms of service policies.
+7. **Contact details.** See "Contact details" below.
+8. **Test order.** Buy one cheap product on the website with a real payment, check the order arrives under
+   **Orders**, then refund it.
+
 ## Products
 
 **Products** in the left menu.
