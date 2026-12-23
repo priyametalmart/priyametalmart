@@ -16,6 +16,7 @@ export default function Cart() {
   const verify = async (list) => {
     const result = reconcileCart(list, await fetchVariants(list.map((i) => i.variantId)));
     if (result.notices.length) { replace(result.items); setNotices(result.notices); }
+    document.documentElement.dataset.cart = 'checked'; // lets tests and monitoring see the check ran
     return !result.notices.length;
   };
 

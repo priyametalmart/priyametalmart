@@ -21,7 +21,10 @@ export function LiveProvider({ children }) {
     const load = () => {
       if (document.visibilityState !== 'visible' || Date.now() - last.current < EVERY) return;
       last.current = Date.now();
-      fetchCatalog().then(setLive).catch(() => { last.current = 0; });
+      fetchCatalog().then((m) => {
+        setLive(m);
+        document.documentElement.dataset.live = 'ready'; // lets tests and monitoring see live data arrived
+      }).catch(() => { last.current = 0; });
     };
     load();
     const timer = setInterval(load, EVERY);
@@ -37,6 +40,7 @@ export function LiveProvider({ children }) {
       next.complete = Boolean(prev?.complete);
       return next;
     });
+    document.documentElement.dataset.fresh = 'ready';
   }, []);
 
   return <Ctx.Provider value={{ live, refresh }}>{children}</Ctx.Provider>;
