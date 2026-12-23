@@ -35,6 +35,15 @@ test('mergeLive: overlays live price and stock; drops deleted sizes; null when n
   assert.equal(mergeLive(p, null), p, 'before live data arrives the built product is shown');
 });
 
+test('mergeLive: unknown ids keep built data in a partial map, but count as gone in the full catalogue', () => {
+  const p = { handle: 'pan', variants: [v('a', 100)], price: 100 };
+  const partial = new Map([['other', v('other', 5)]]);
+  assert.equal(mergeLive(p, partial).price, 100, 'a product-page refresh must not hide other products');
+  const full = new Map([['other', v('other', 5)]]);
+  full.complete = true;
+  assert.equal(mergeLive(p, full), null, 'missing from the full catalogue = deleted or unpublished');
+});
+
 test('reconcileCart: unchanged cart gives no notices', () => {
   const r = reconcileCart([item('a', 2, 100)], new Map([['a', v('a', 100)]]));
   assert.deepEqual(r.notices, []);

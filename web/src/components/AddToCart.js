@@ -3,11 +3,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { money } from '@/lib/data';
 import { useCart } from './CartProvider';
-import { useLiveProduct } from './LiveProvider';
+import { useFreshVariants, useLiveProduct } from './LiveProvider';
 
 export default function AddToCart({ p: built }) {
   const { add } = useCart();
   const router = useRouter();
+  useFreshVariants(built);
   const p = useLiveProduct(built);
   const [qty, setQty] = useState(1);
   const [picked, setPicked] = useState(null);

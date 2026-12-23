@@ -1,37 +1,56 @@
 'use client';
-// Fetches live prices and stock for the whole catalogue once per visit (refreshed every minute) and
-// overlays them on the pre-built pages. If Shopify can't be reached, the built data stays on screen;
-// the cart and Shopify's checkout still check everything before payment.
-import { createContext, useContext, useEffect, useState } from 'react';
+// Live prices and stock from Shopify, overlaid on the pre-built pages.
+// - The whole catalogue is fetched when the site opens, then again every 30 s while the tab is visible
+//   and whenever the customer returns to the tab.
+// - Product pages fetch their own variants fresh on open (useFreshVariants), because that's where
+//   customers decide. The cart and checkout re-check everything again before payment.
+// If Shopify can't be reached, the built data stays on screen; the cart and Shopify's checkout still
+// check everything before payment.
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { mergeLive } from '@/lib/live-core';
-import { fetchCatalog } from '@/lib/storefront';
+import { fetchCatalog, fetchVariants } from '@/lib/storefront';
 
-const Ctx = createContext(null);
-const KEY = 'pmm_live_v1';
-const TTL = 60_000;
-
-function cached() {
-  try {
-    const c = JSON.parse(sessionStorage.getItem(KEY));
-    return c && Date.now() - c.t < TTL ? new Map(c.v) : null;
-  } catch { return null; }
-}
+const Ctx = createContext({ live: null, refresh: async () => {} });
+const EVERY = 30_000;
 
 export function LiveProvider({ children }) {
   const [live, setLive] = useState(null);
+  const last = useRef(0);
+
   useEffect(() => {
-    const hit = cached();
-    if (hit) { setLive(hit); return; }
-    fetchCatalog().then((m) => {
-      setLive(m);
-      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), v: [...m] })); } catch {}
-    }).catch(() => {});
+    const load = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last.current < EVERY) return;
+      last.current = Date.now();
+      fetchCatalog().then(setLive).catch(() => { last.current = 0; });
+    };
+    load();
+    const timer = setInterval(load, EVERY);
+    document.addEventListener('visibilitychange', load);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', load); };
   }, []);
-  return <Ctx.Provider value={live}>{children}</Ctx.Provider>;
+
+  // Fetches specific variants now and merges them in (missing ones become null = no longer for sale).
+  const refresh = useCallback(async (ids) => {
+    const fresh = await fetchVariants(ids);
+    setLive((prev) => {
+      const next = new Map([...(prev ?? []), ...fresh]);
+      next.complete = Boolean(prev?.complete);
+      return next;
+    });
+  }, []);
+
+  return <Ctx.Provider value={{ live, refresh }}>{children}</Ctx.Provider>;
 }
 
 // The product with live prices and stock, the built product until live data arrives,
 // or null when the product is no longer for sale.
 export function useLiveProduct(p) {
-  return mergeLive(p, useContext(Ctx));
+  return mergeLive(p, useContext(Ctx).live);
+}
+
+// Fetch this product's variants fresh when the page opens.
+export function useFreshVariants(p) {
+  const { refresh } = useContext(Ctx);
+  const ids = p.variants.map((v) => v.id).join();
+  useEffect(() => { refresh(ids.split(',')).catch(() => {}); }, [ids, refresh]);
 }

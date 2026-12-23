@@ -36,6 +36,7 @@ export async function fetchCatalog() {
     data.products.nodes.forEach((p) => p.variants.nodes.forEach((v) => out.set(v.id, toLiveVariant(v))));
     after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null;
   } while (after);
+  out.complete = true;
   return out;
 }
 

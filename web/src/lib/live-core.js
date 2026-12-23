@@ -33,13 +33,16 @@ export function toLiveVariant(v) {
   };
 }
 
-// Overlays live variant data on a built product. A variant missing from `live` was deleted or unpublished.
+// Overlays live variant data on a built product. In `live`, null means deleted or unpublished. An id that
+// isn't in `live` at all is unknown (not fetched yet) and keeps its built data, unless `live.complete` is set,
+// meaning `live` holds the whole catalogue, so anything missing is gone.
 // Returns null when the product has no live variants left (it is no longer for sale).
 export function mergeLive(p, live) {
   if (!live) return p;
   const variants = p.variants
     .map((v) => {
       const l = live.get(v.id);
+      if (l === undefined) return live.complete ? null : v;
       return l ? { ...v, available: l.available, price: l.price, compare: l.compare, limit: l.limit } : null;
     })
     .filter(Boolean);
