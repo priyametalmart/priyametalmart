@@ -17,13 +17,15 @@ const liveVariant = async () => (await (await fetch(`https://${sf.domain}/api/${
 const shop = async (cmd, arg) => {
   run(cmd, arg);
   if (cmd === 'delete') { for (let i = 0; i < 60 && (await liveVariant()); i++) await sleep(1000); return; }
-  for (let i = 0; i < 60; i++) {
+  // Shopify's public data is cached in several places, so one fresh read isn't enough: wait for 3 in a row.
+  for (let i = 0, seen = 0; i < 90; i++) {
     const n = await liveVariant();
-    if (cmd === 'price' && Number(n.price.amount) === arg) return;
-    if (cmd === 'stock' && n.quantityAvailable === arg) return;
+    const done = cmd === 'price' ? Number(n.price.amount) === arg : n.quantityAvailable === arg;
+    seen = done ? seen + 1 : 0;
+    if (seen === 3) return;
     await sleep(1000);
   }
-  throw new Error(`Shopify did not show ${cmd} ${arg} within 60 s`);
+  throw new Error(`Shopify did not show ${cmd} ${arg} within 90 s`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];

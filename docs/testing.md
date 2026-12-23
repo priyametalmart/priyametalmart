@@ -2,6 +2,9 @@
 
 ## Unit tests (run before every deploy)
 
+They cover price summaries, live merges, cart corrections, the checkout acceptance rule, and a guard that browser
+code never imports the full catalogue.
+
 ```bash
 cd web && npm test                      # prices, stock limits, cart checks (web/test)
 cd infra/rebuild-relay && npm test      # webhook signature checks and rebuild trigger
@@ -22,13 +25,15 @@ npm install
 npm run create                          # creates "ZZ Test Product (delete me)": ₹100, MRP ₹150, 2 in stock
 gh workflow run deploy.yml --ref dev    # rebuild the preview so the product has a page (about 2–3 minutes)
 npm test                                # runs the scenarios, then deletes the product
+                                        # E2E_BASE=https://<id>.priyametalmart.pages.dev tests one exact deployment
 npm run cleanup                         # only if a run was interrupted before it could delete the product
 ```
 
-The test waits for Shopify's public API to show each change (about 8–13 seconds) before checking the site, and
+The test waits until Shopify's public API shows each change three reads in a row (about 8–15 seconds; one read
+can come from a cache that hasn't caught up) before checking the site, and
 waits for the site's `data-live`, `data-fresh` and `data-cart` markers before reading a page.
 
-### Scenarios (last run 23 Dec 2026: 15 of 15 passed)
+### Scenarios (last run 23 Dec 2026: 17 of 17 passed)
 
 | # | Scenario | Expected |
 | --- | --- | --- |
@@ -40,6 +45,8 @@ waits for the site's `data-live`, `data-fresh` and `data-cart` markers before re
 | 6 | Stock drops below the cart quantity | Quantity reduced to what's left, with a message |
 | 7 | Sells out between opening the cart and clicking Checkout | No redirect; the customer is told |
 | 8 | Normal checkout | Customer is sent to Shopify's checkout |
+| 8b | Same shopper adds items in two tabs | The cart keeps both |
+| 8c | Search after a price change | Suggestions show the live price |
 | 9 | Product deleted in Shopify | Removed from carts with a message, its page says "No longer available", hidden from listings |
 
 ### Not covered automatically
