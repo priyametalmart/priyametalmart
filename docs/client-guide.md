@@ -61,7 +61,9 @@ Do these in order. Until step 1 is done, the checkout asks for a password and no
    **Save**. These are templates, not legal advice.
 8. **Contact details on the website.** See section 6.
 9. **Stock counts.** See section 4. Without them, the website lets people buy any quantity.
-10. **Test order.** **Settings > Payments**, open the Razorpay method, turn on **Test mode**, click **Save**. Buy
+10. **Categories.** 73 products are in no category, so they only show under "All products" and in search.
+    The list is in the Appendix at the end of this manual; section 5 shows how to add a product to a category.
+11. **Test order.** **Settings > Payments**, open the Razorpay method, turn on **Test mode**, click **Save**. Buy
     one product on the website and pay with UPI ID `success@razorpay`. Check the order appears under **Orders**.
     Then turn **Test mode** off and click **Save**. **Real customers can't pay while Test mode is on.**
 
@@ -156,6 +158,9 @@ something you don't have, as long as Track quantity is on.
 
 Left menu: **Products > Collections**. Each collection is a category in the website menu.
 
+**Right now 73 products are in no category.** They are listed at the end of this manual (Appendix). Open each one,
+and under **Collections** pick its category, then **Save**.
+
 - **Add products to a category:** open the collection, **Add products** (or **Browse**), tick products, **Add**, **Save**.
   You can also do it from a product's page under **Collections**.
 - **Remove a product from a category:** open the product, in **Collections** click the **x** next to it, **Save**.
@@ -239,3 +244,81 @@ at checkout. The product pages keep showing the MRP discount only.
   Shopify's official tools, once you give it access to your store as a staff member or collaborator. Never share
   your password; give access through **Settings > Users** instead.
 - **The developer:** for anything about the website's design or the About and FAQ pages.
+
+---
+
+## Appendix: the 73 products with no category (24 Dec 2026)
+
+1. 15-in-1 Stainless Steel Kitchen Press: Sev Sancha, Chakli Maker, Hand Press for Snacks and Cookies, Portable with Heavy-Duty Handle
+2. 5 Feet Karuvelam Wood Ulakkai | Heavy Iron Ring Wooden Rice Stamper
+3. Aluminium (Indolium)Kitchen Dough Press / Murukku Maker with 5 Different Jalies
+4. Ammikkalu, Traditional Hand Grinder, Grindstone (Grey, Length - 10 Inch, Width 6 Inch) (Medium Size) ( Assorted Design & Weight )
+5. Ammikkalu, Traditional Hand Grinder, Grindstone (Grey, Length - 11 Inch, Width 7 Inch) (Medium Size) ( Assorted Design & Weight )
+6. Ammikkalu, Traditional Hand Grinder, Grindstone (Grey, Length - 12 Inch, Width 8 Inch) (Medium Size) ( Assorted Design & Weight )
+7. Ammikkalu, Traditional Hand Grinder, Grindstone (Grey, Length - 15 Inch, Width 9 Inch) (Large Size)
+8. Authentic Iron Coconut Scraper / Chirava / Thengai Thuruvi Heavy Weight for Kitchen
+9. Big Size Cage Trap for Cat Rat- Two Door / Space Model ( Medium Size )(To Relocate)
+10. Cast Iron Manual Puri maker, Roti press, Pathiri press machine made with stainless steel inner surface
+11. Coconut Breaker / Coconut Remover / Coconut Opener - Iron Tool for Removing Flesh from Shell (20 cm Length, 300 g Weight)
+12. Coconut Knife Heavy Duty - Spring Steel Knife - Coconut Cutting Knife - Koduval - Big Knife - Multipurpose - Vettukathi Kerala - 10 inch Straight Blade
+13. Coconut Tool / Coconut Eyes Maker / Iron Tool for making Coconut Face / Holes from Shell
+14. Combination Plier for Domestic Use – Lightweight Model with Cutting Edge, Rust-Resistant, Ideal for Home Repairs, DIY & Daily Household Tasks ( Assorted Design & Color )
+15. Cotton Double Layered Washable, Reusable and Hand Stitched Imarti Jalebi Cloth / Jangiri Maker with Hole for Professionals (Off White)
+16. Curved Pruning Saw Heavy Duty Suitable for Trimming Tree | Branches | Grass Cutting With Sturdy Plastic Handle
+17. Fish Scale Remover Plastic Handle (Pack of 2)| Fish Scale Scrapper | Cleaning Tools
+18. Foldable Wooden Pallanguzhi (Book Shape) – Includes 70 Cowrie Shells | Traditional Indian Mancala Game
+19. Galvanized Iron Measuring Cup (Irumbu Padi) for Measuring Rice, Grains, Peanuts, and Puffed Rice – Ideal for Shops and Homes
+20. Galvanized Iron Rotating Model Coconut Scraper | Chirava Coconut Scraper | Thengai Thuruvi Light Weight for Kitchen
+21. Handmade Galvanized Iron MURUKKU / CHAKLI / JANTHIKULU / SEV SANCHA / IDIYAPPAM / GANTHIYA Maker with 3 Holes
+22. Handmade Galvanized Iron MURUKKU / CHAKLI / JANTHIKULU / SEV SANCHA / IDIYAPPAM / GANTHIYA Maker with 4 Different Plates
+23. Handmade Galvanized Iron MURUKKU / CHAKLI / JANTHIKULU / SEV SANCHA / IDIYAPPAM / GANTHIYA Maker with 5 Holes
+24. Handmade Galvanized Iron Omam Kundam / Havan Kund – 12x12 Inch with Detachable Legs & Side Handles
+25. Handmade Iron Funnel for Oil Filling or Pouring Powder
+26. Handmade Iron Scissors for Flower Cutting – Pack of 2
+27. Handmade Iron Tweezer Plucker Eyebrow, Upper Lips, Blackhead Removal, Facial Hair For Women & Men (Pack of 2)
+28. Handmade Wooden Lemon Squeezer for Kitchen
+29. Heavy-Duty Combination Plier for Electricians – Strong Grip, Sharp Cutting Blade, Anti-Rust Finish, Perfect for Electrical, Workshop & Industrial Use ( Assorted Design & Color )
+30. Heavy-duty iron drainage cleaning plate with universal rod holder. Attach any stick or rod and easily clean drains, ditches, and pits.
+31. Idiyappam, Sev Sancha Maker, Wooden Kitchen Press with Aluminum Clad Interior and Brass Bottom Sheet
+32. Iron Meat Hook, Meat Hanging Hook, Mutton | Chicken | Multi Use Hook for Non-Veg Shops / Butchers Shop, and Home
+33. Iron Rod / Irumbu Kambi / Black Color / 9 Inch (1 pair)
+34. Iron Rotating Model Coconut Scraper | Chirava Coconut Scraper | Thengai Thuruvi Heavy Weight for Kitchen
+35. Iron Trishul Soolam for Protection and Worship / Deity God Trisulam ( 40 cm Approximately )
+36. Karungali Copper malai 6mm| Unpolished Natural Color| Malai |Original Karungali malai-6mm | 54 Beads |Ebony Blackwood with Copper |Spiritual Accessories
+37. Machine-Made Galvanized Iron Murukku / Chakli / Janthikulu / Sev Sancha / Idiyappam / Ganthiya Maker – Seamless No-Rivet Design (5 Holes)
+38. Multipurpose, Rust Proof, Leak Proof, Galvanized Iron Bucket
+39. Natural Unpolished Karungali Bracelets Original | Karungali Kattai Bracelet 8mm - Natural Black Ebony Wood 8mm Bead Size Natural Black 1 Piece
+40. Non-Stick Achappam Maker | Rose Cookie Murukku Achu Mould with Handle – Easy Frying Tool for Traditional Snacks
+41. Premium Teakwood Pallanguzhi – Book Model | Traditional Wooden Board Game with 70 Cowrie Shells
+42. Rocket German Stainless Steel Rugged material for Kitchen & Office (Pack of 2)
+43. Sack Packing / Bags Stitching Needles / Metal Straight Tip Gunny Bags / Sacks Sewing / Packing Needles (Pack of 4)
+44. Sacred Traditional Iron Trishul for Divine Worship & Ritual Offerings (Approx. 5 Ft Length)
+45. Snake Catching Hook - Manual Method to Kill Snake in agricultural place
+46. Stainless Steel - Meat Hook, Meat Hanging Hook, Mutton | Chicken | Multi Use Hook for Non-Veg Shops / Butchers Shop, and Home
+47. Stainless Steel Coconut Cutting Tool / Coconut Knife
+48. Stainless Steel Coconut Flesh Removing Tool / Naariyal Remover
+49. Stainless Steel Coconut Scraper for Kitchen, Vacuum Base, Rotatable Handle, Manual Operation, Silver
+50. Stainless Steel Hair Detangle Rod / மயிர்கோதி
+51. Stainless Steel Kitchen Press /Noodles / Murukku / nool puttu / bhujia Chakli Maker / Idiyappam Press (Multipurpose)
+52. Stainless Steel Lemon Squeezer with Bottle Opener | Heavy-Duty Rust-Resistant Citrus Press | Kitchen & Bar Tool
+53. Stainless Steel Sev Sancha Machine for Idiyappam, Noolputtu, Sevaiya, and Bhujia Making
+54. Stainless Steel Sev Sancha Machine for Idiyappam, Noolputtu, Sevaiya, and Bhujia Making (Handle Type)
+55. Stainless Steel Vadai Kambi / Murukku Kambi for Hotel / Restaurant / Home
+56. Traditional Dhayam Kattai | Pachisi | Iron Dice | Thayam Chausar | Pachikalu | Pakatai | Dalagalu Chakka | Phasa | Chaupar for Snake and Ladder, Ludo and Board Games (5 to 7 cm, 100 g, 1 Pair)
+57. Traditional Fish Aruvamanai / Meen Kathipeeta – Heavy Steel Blade with Solid Wooden Base | Fish & Meat Cutting Tool | Handmade
+58. Traditional Galvanized Iron Murukku Maker with 5 Plates – No Rivet, Leakproof Design ( Weight - 600 gm )
+59. Traditional Handmade Iron Bill Hook / Vettukathi / Aruvaal / Coconut Cutting tool, Medium Size (35 cm Length, 470 g weight)( Assorted Design )
+60. Traditional Handmade Iron Bill Hook / Vettukathi / Aruvaal / Coconut Cutting tool, Small Size (30 cm Length, 400 g weight)(Assorted Design)
+61. Traditional Long-Length Iron Trishul for Divine Offering and Worship ( 5 Feet Length Approximately)
+62. Traditional Long-Length Iron Trishul for Divine Offering and Worship ( Big Size ) ( Assorted Design )
+63. Traditional Teak Wood Crafle Stick – 45cm Long | Heavy Duty Wooden Stick for Saree Rolling / Cloth Folding (250g Approx.)
+64. Traditional Wooden Kitchen Press, Idiyappam, Sev Sancha Maker with Brass Bottom Sheet
+65. Traditional Wooden Kitchen Press, Idiyappam, Sev Sancha Maker with Brass Bottom Sheet ( Assorted Design )
+66. Traditional Wooden Kitchen Press, Idiyappam, Sev Sancha Maker with Stainless Steel Bottom Sheet
+67. Traditional Wooden Murukku Maker with 4 Interchangeable Iron Plates – Handcrafted Chakli Press
+68. Traditionally Handcrafted Wooden Butter Milk Maker, Mixer & Hand Blender Kitchen Tool
+69. Wooden Mica Chakla (10 Inch) with Wooden Belan ( Assorted Design ) – Rolling Board & Pin Combo Set for Chapati / Poori
+70. Wooden Rice Stamper / Arisi Ulakkai / Chaval Musal / Akki Pestal / உலக்கை – 60 Inches (5 Feet) – Premium Model with Brass Rings on Both Sides
+71. Wooden Rice Stamper / Arusi Ulakkai / Chaval Musal / Akki Pestal / உலக்கை / 60 inches (5 Feet)
+72. Wooden Slicing & Kitchen Chopping Board with Steel Hook for Hanging Fruits, Vegetables (Brown)
+73. Wooden Stove Manual Portable Stove / Iron Steel Stove / Camping Stove / Outdoor Cooking Stove / Viragu Aduppu
