@@ -1,7 +1,7 @@
 # Priya Metal Mart: Shop Manual
 
 Everything about the shop is managed in **Shopify**: on a computer at **admin.shopify.com**, or with the
-**Shopify app** on your phone (Play Store / App Store). Log in with **priyametalmart.owner@gmail.com**.
+**Shopify app** on your phone (Play Store / App Store). Log in with your **shop owner Gmail** (the one Shopify's transfer email went to).
 You never need to touch the website itself.
 
 ## 1. How the shop works (2-minute read)
@@ -30,8 +30,8 @@ You never need to touch the website itself.
 - The **Headless** sales channel. Every product must stay published to **Priya Metal Mart Headless**.
 - The **Best Sellers** collection's name, and the **Home banner** and **Site settings** entries under
   Content > Metaobjects. You can edit what's inside them, but don't delete them.
-- Your two Gmail accounts. **priyametalmart.owner@gmail.com** owns the Shopify shop.
-  **priyametalmart123@gmail.com** owns the website hosting and the code. Keep both passwords safe and don't delete either.
+- Your two Gmail accounts: the **shop owner Gmail** owns the Shopify shop, and **priyametalmart123@gmail.com** owns the
+  website hosting and the code. Keep both passwords safe and don't delete either.
 
 ---
 
@@ -40,31 +40,35 @@ You never need to touch the website itself.
 Do these in order. Until step 1 is done, the checkout asks for a password and nobody can buy.
 
 1. **Choose a plan.** Basic is enough for this shop.
-2. **Store details.** **Settings > General > Store details.** Add the shop address, phone and email.
+2. **Store details.** **Settings > General > Store contact details.** Add the shop address, phone and email.
    Automated policies and the checkout use these.
-3. **Payments (Razorpay).** Shopify's own payments aren't available in India, so use Razorpay.
-   - Create a Razorpay account at razorpay.com and finish KYC (PAN, GST, bank account). Wait until it says activated.
-   - In Shopify: **Settings > Payments**. Under **More ways to pay**, click **+ Method**, then **Search by provider**.
-     Search **01 Cards, UPI, NB, Wallets by Razorpay**, select it, click **Install**, then **Install** again.
+3. **Policies.** **Settings > Policies**, section **Written policies**. Open the return, shipping and terms of service
+   policies one by one, turn on **Use automated policy**, read it, and click **Save**. These are templates, not legal
+   advice.
+4. **Contact details on the website.** See section 6.
+5. **Payments (Razorpay).** Shopify's own payments aren't available in India, so use Razorpay. Razorpay reviews
+   your website before you can connect it, so do steps 3 and 4 first.
+   - Sign up at razorpay.com and submit your KYC. Razorpay tells you by WhatsApp, SMS and email when you can take
+     payments. This can take a few days.
+   - In Shopify (logged in as the owner): **Settings > Payments**. Under **More ways to pay**, click **+ Method**, then
+     **Search by provider**. Search **01 Cards, UPI, NB, Wallets by Razorpay**, select it, click **Install**, then
+     **Install** again.
    - Click **I am an existing user**, then **Login** with your Razorpay account, and click **Activate**.
    - Customers then see **Razorpay Secure (UPI, Card, Int'l Card, Apple Pay)** at checkout.
-4. **Cash on Delivery (optional).** **Settings > Payments**, in the payment providers section, choose
-   **Cash on Delivery (COD)**, add any instructions, and activate it.
-5. **Shipping.** **Settings > Shipping and delivery**, then click the shipping profile. There is one rate now,
+6. **Cash on Delivery (optional).** **Settings > Payments**, in the **Payment providers** section, choose
+   **Cash on Delivery (COD)**, add payment instructions, and activate it.
+7. **Shipping.** **Settings > Shipping and delivery**, then click the shipping profile. There is one rate now,
    ₹379 named "मानक" (Hindi for "Standard"). Click the **⋯** next to it, then **Edit shipping option**. Change
    **Name** (for example "Standard delivery") and **Price**. For free shipping on big orders, tick
    **Offer free shipping** and enter the minimum order amount. Click **Done**, then **Save**.
-6. **Taxes (GST).** **Settings > Taxes and duties > India.** Shopify fills in default GST rates (prices are entered
-   including tax). Check them with your accountant. Shopify does not make GST invoices: if you need them, install a
-   GST invoice app from the Shopify App Store.
-7. **Policies.** **Settings > Policies**, section **Written policies**. Open **Return and refund policy**,
-   **Shipping policy** and **Terms of service** one by one, turn on **Use automated policy**, read it, and click
-   **Save**. These are templates, not legal advice.
-8. **Contact details on the website.** See section 6.
+8. **Taxes (GST).** **Settings > Taxes and duties > India.** Shopify fills in default GST rates. Check them with your
+   accountant. Shopify does not make GST-compliant invoices: if you need them, install a GST invoice app from the
+   Shopify App Store.
 9. **Stock counts.** See section 4. Without them, the website lets people buy any quantity.
 10. **Categories.** 73 products are in no category, so they only show under "All products" and in search.
     The list is in the Appendix at the end of this manual; section 5 shows how to add a product to a category.
-11. **Test order.** **Settings > Payments**, open the Razorpay method, turn on **Test mode**, click **Save**. Buy
+11. **Test order.** **Settings > Payments**, under **More ways to pay** open the Razorpay method, turn on **Test mode**,
+    click **Save**. Buy
     one product on the website and pay with UPI ID `success@razorpay`. Check the order appears under **Orders**.
     Then turn **Test mode** off and click **Save**. **Real customers can't pay while Test mode is on.**
 
@@ -139,9 +143,11 @@ Open the product. In **Inventory**, tick **Track quantity** and enter the quanti
 **Sell when out of stock** **off** (otherwise people can order things you don't have). Click **Save**.
 
 ### Change stock counts
-**Products > Inventory.** Click the number in the **Available** column.
+**Products > Inventory.** Click the number in the **Available** column, then choose in the drop-down:
 - **Set to:** the exact count (after you count the shelf).
-- **Adjust by:** add or remove (for example +10 for new stock, −1 for a damaged piece). Pick a reason.
+- **Adjust by:** add or remove (for example +10 for new stock, −1 for a damaged piece).
+
+You can add a reason (for example **Received** or **Damaged**).
 
 Click the tick, then **Save** at the top. **Changes aren't kept until you click Save.**
 
@@ -197,15 +203,15 @@ Shopify emails you for every order, and the Shopify app can send a phone notific
 1. **New order.** **Orders**, click the order. You see the items, the customer's address and phone, and whether it's
    **Paid** (Razorpay) or **Payment pending** (Cash on Delivery).
 2. **Pack and ship** with your courier.
-3. **Fulfill:** in the order, click **Fulfill item(s)**, enter the **tracking number** and choose the **shipping
-   carrier**. Keep **Send shipment details to your customer now** ticked. Click **Fulfill items**. The customer gets
-   an email with the tracking link.
+3. **Fulfill:** in the order, click **Mark as fulfilled**, enter the **Tracking number** and choose the **Shipping
+   carrier**. Keep **Notify customer** on. Click **Mark as fulfilled**. The customer gets an email with the tracking
+   link.
 4. **Cash on Delivery:** when the courier pays you, open the order, click **Collect payment > Mark as paid**.
 
 ### Cancel an order
-Open the order, **More actions > Cancel order**. Choose the refund (original payment method), a reason, keep
-**Restock inventory** and **Send a notification to the customer** ticked, and click **Cancel order**. You can't
-cancel an order that's partly shipped: refund it instead.
+Open the order, **More actions > Cancel order**. Under **Refund payment** choose **Original payment method**, pick a
+reason, keep **Restock inventory** and **Send a notification to the customer** ticked, and click **Cancel order**.
+An order that's partly shipped can't be cancelled: refund the items instead.
 
 ### Refund an order (full or part)
 Open the order, click **Refund**. Set the quantity of each item to refund, keep **Restock items** ticked if the
@@ -213,8 +219,9 @@ items come back to your shelf, add shipping if you're refunding it, then click *
 **A refund can't be undone**, so check the amount. The money goes back through Razorpay.
 
 ### Returns
-If the customer sends items back, open the order and click **Return**, choose the items and a reason, and create the
-return. When they arrive, refund the order (above).
+If the customer sends items back, open the order and click **Return**. Enter the quantity, choose a **Return reason**,
+and click **Create return**. When the items arrive, refund them (above). Create the return first: a refund alone
+doesn't record why.
 
 ---
 
@@ -227,7 +234,8 @@ return. When they arrive, refund the order (above).
 1. **Discounts > Create discount**, choose **Amount off products** (or **Amount off order** for the whole cart).
 2. **Method: Discount code.** Type the code.
 3. **Discount value:** **Percentage** or **Fixed amount**.
-4. Optional: limit it to products or collections, a minimum purchase, one use per customer, or start and end dates.
+4. Optional: limit it to products or collections, set **Minimum requirements**, tick **Limit to one per customer**,
+   or set start and end dates under **Schedule**.
 5. **Save.**
 
 Customers type the code on Shopify's checkout page, in the **Discount code** box.
@@ -241,7 +249,8 @@ at checkout. The product pages keep showing the MRP discount only.
 
 - **Shopify's built-in AI assistant (Sidekick):** the sparkle icon in the Shopify admin. You can ask it things like
   "show me products with no stock" or "how do I refund an order".
-- **Someone helping you:** never share your password. Give them access in **Settings > Users** instead.
+- **A developer helping you:** never share your password. A developer asks for **collaborator access** and you approve
+  it in **Settings > Users**. (The Basic plan can't add staff users, but collaborators are allowed.)
 - **The developer:** for anything about the website's design or the About and FAQ pages.
 
 ---

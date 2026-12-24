@@ -51,7 +51,7 @@ The import script and its seed file were removed once Shopify became the source 
 
 1. **Don't turn on Shopify Payments yourself.** A store with active Shopify financial products can't be transferred.
 2. In the Dev Dashboard, open **Stores**, set the filter to **Client transfer**, choose **Transfer store** and enter
-   `priyametalmart.owner@gmail.com`. It can't be `priyametalmart123@gmail.com`: that is the developer login sending the
+   the owner's Gmail (in the handoff guide, not in this public repo). It can't be `priyametalmart123@gmail.com`: that is the developer login sending the
    transfer, and Shopify refuses to transfer a store to the sender.
 3. The client picks a plan and then sets up payments (PAN, GST, bank), shipping rates and taxes.
 4. Until a plan is chosen, the store is password-protected, so checkout links show a password page.
