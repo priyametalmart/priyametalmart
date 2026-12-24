@@ -31,8 +31,9 @@ Three layers, each with one job:
    `web/src/data/shopify.json` (generated, git-ignored). `web/src/lib/data.js` shapes it for the pages, and every
    page is pre-rendered to static HTML. Browser code never imports `data.js`: it would ship the whole catalogue
    to every visitor (a test in `web/test` enforces this). The browser gets the public Storefront access from
-   `web/src/data/storefront.json`, the search list from `/search.json` (`web/public/search.json`, fetched only when a
-   visitor searches; a file of its own, not part of the code, so pages opened before a rebuild can still search), and everything else as props from the server pages.
+   `web/src/data/storefront.json`, the search list from `/search.json` (fetched on the first search), and everything else as props from the
+   server pages. Shopify data is never bundled into browser code: only the newest build's code files exist, so
+   pages opened before a rebuild would ask for files that are gone.
 2. **Live layer.** `web/src/components/LiveProvider.js` fetches live prices and stock for the whole catalogue when
    the site opens, then every 30 seconds while the tab is visible and whenever the visitor returns to the tab.
    Product pages also fetch their own variants fresh on open. Components ask the live catalogue
