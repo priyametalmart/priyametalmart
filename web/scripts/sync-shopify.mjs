@@ -8,6 +8,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toLiveVariant } from '../src/lib/live-core.js';
+import { storefrontClient, VARIANT_FIELDS } from '../src/lib/storefront-client.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/data/shopify.json');
@@ -33,30 +35,11 @@ if (!DOMAIN || !TOKEN) {
   process.exit(1);
 }
 
-async function storefront(query, variables = {}) {
-  const res = await fetch(`https://${DOMAIN}/api/${API_VERSION}/graphql.json`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
-    body: JSON.stringify({ query, variables }),
-  });
-  const json = await res.json();
-  if (!res.ok || json.errors) throw new Error(`Storefront API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
-  return json.data;
-}
-
-async function paginate(field, query) {
-  const nodes = [];
-  let after = null;
-  do {
-    const page = (await storefront(query, { after }))[field];
-    nodes.push(...page.nodes);
-    after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
-  } while (after);
-  return nodes;
-}
+// The public Storefront access. It is designed to be shipped to browsers (src/data/storefront.json).
+const access = { domain: DOMAIN, token: TOKEN, apiVersion: API_VERSION };
+const { query: storefront, paginate } = storefrontClient(access);
 
 const IMAGE = `url(transform: { maxWidth: ${IMAGE_WIDTH} }) altText`;
-const MONEY = 'amount';
 
 const products = await paginate('products', `query($after: String) {
   products(first: 250, after: $after) {
@@ -65,7 +48,7 @@ const products = await paginate('products', `query($after: String) {
       handle title descriptionHtml tags
       images(first: 10) { nodes { ${IMAGE} } }
       options { name optionValues { name } }
-      variants(first: 100) { nodes { id title availableForSale price { ${MONEY} } compareAtPrice { ${MONEY} } selectedOptions { name value } } }
+      variants(first: 100) { nodes { ${VARIANT_FIELDS} title selectedOptions { name value } } }
       collections(first: 20) { nodes { handle } }
     }
   }
@@ -100,21 +83,14 @@ const metaobjects = async (type) => (await storefront(`query($type: String!) {
 const settings = (await metaobjects('site_settings'))[0] ?? {};
 const banners = (await metaobjects('home_banner')).sort((a, b) => Number(a.position ?? 99) - Number(b.position ?? 99));
 
-const num = (m) => (m ? Number(m.amount) : null);
 const data = {
   syncedAt: new Date().toISOString(),
   shop: { name: shop.name },
   settings,
   banners,
   products: products.map((p) => {
-    const variants = p.variants.nodes.map((v) => ({
-      id: v.id,
-      title: v.title,
-      price: num(v.price),
-      compare: num(v.compareAtPrice),
-      available: v.availableForSale,
-      options: v.selectedOptions,
-    }));
+    // The same variant shape the browser's live data has, plus title and options.
+    const variants = p.variants.nodes.map((v) => ({ ...toLiveVariant(v), title: v.title, options: v.selectedOptions }));
     return {
       handle: p.handle,
       title: p.title,
@@ -133,8 +109,6 @@ const data = {
   bestSelling: bestSelling.nodes.map((p) => p.handle),
 };
 
-// The public Storefront token is designed to be shipped to browsers.
-const storefrontAccess = { domain: DOMAIN, token: TOKEN, apiVersion: API_VERSION };
 const search = data.products.map((p) => ({
   handle: p.handle,
   title: p.title,
@@ -144,6 +118,6 @@ const search = data.products.map((p) => ({
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(data));
-writeFileSync(STOREFRONT_OUT, JSON.stringify(storefrontAccess));
+writeFileSync(STOREFRONT_OUT, JSON.stringify(access));
 writeFileSync(SEARCH_OUT, JSON.stringify(search));
 console.log(`Synced ${data.products.length} products, ${data.collections.length} collections, ${data.banners.length} banners from ${DOMAIN}`);

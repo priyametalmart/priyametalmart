@@ -6,23 +6,23 @@
 //   customers decide. The cart and checkout re-check everything again before payment.
 // If Shopify can't be reached, the built data stays on screen; the cart and Shopify's checkout still
 // check everything before payment.
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { mergeLive } from '@/lib/live-core';
-import { fetchCatalog, fetchVariants } from '@/lib/storefront';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { liveCatalogue, liveSnapshot, withFresh } from '@/lib/live-core';
+import { shop } from '@/lib/storefront';
 
-const Ctx = createContext({ live: null, refresh: async () => {} });
+const Ctx = createContext({ catalogue: liveCatalogue(null), refresh: async () => {} });
 const EVERY = 30_000;
 
 export function LiveProvider({ children }) {
-  const [live, setLive] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
   const last = useRef(0);
 
   useEffect(() => {
     const load = () => {
       if (document.visibilityState !== 'visible' || Date.now() - last.current < EVERY) return;
       last.current = Date.now();
-      fetchCatalog().then((m) => {
-        setLive(m);
+      shop.catalogue().then((m) => {
+        setSnapshot(liveSnapshot(m, true));
         document.documentElement.dataset.live = 'ready'; // lets tests and monitoring see live data arrived
       }).catch(() => { last.current = 0; });
     };
@@ -32,27 +32,25 @@ export function LiveProvider({ children }) {
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', load); };
   }, []);
 
-  // Fetches specific variants now and merges them in (missing ones become null = no longer for sale).
+  // Fetches specific variants now and merges them in (missing ones become no longer for sale).
   const refresh = useCallback(async (ids) => {
-    const fresh = await fetchVariants(ids);
-    setLive((prev) => {
-      const next = new Map([...(prev ?? []), ...fresh]);
-      next.complete = Boolean(prev?.complete);
-      return next;
-    });
+    const fresh = await shop.variants(ids);
+    setSnapshot((prev) => withFresh(prev, fresh));
     document.documentElement.dataset.fresh = 'ready';
   }, []);
 
-  return <Ctx.Provider value={{ live, refresh }}>{children}</Ctx.Provider>;
+  const catalogue = useMemo(() => liveCatalogue(snapshot), [snapshot]);
+  return <Ctx.Provider value={{ catalogue, refresh }}>{children}</Ctx.Provider>;
 }
-
-// The live map (variant id -> live variant, null = gone), or null until it has loaded.
-export const useLive = () => useContext(Ctx).live;
 
 // The product with live prices and stock, the built product until live data arrives,
 // or null when the product is no longer for sale.
-export function useLiveProduct(p) {
-  return mergeLive(p, useLive());
+export const useLiveProduct = (p) => useContext(Ctx).catalogue.product(p);
+
+// The products with live prices and stock, minus those no longer for sale, in the same order.
+export function useLiveProducts(list) {
+  const { catalogue } = useContext(Ctx);
+  return useMemo(() => catalogue.products(list), [catalogue, list]);
 }
 
 // Fetch this product's variants fresh when the page opens.

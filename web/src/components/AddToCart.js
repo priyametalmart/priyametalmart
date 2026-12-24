@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { money } from '@/lib/live-core';
+import { defaultVariant, money } from '@/lib/live-core';
 import { useCart } from './CartProvider';
 import { useFreshVariants, useLiveProduct } from './LiveProvider';
 
@@ -14,8 +14,8 @@ export default function AddToCart({ p: built }) {
   const [picked, setPicked] = useState(null);
   if (!p) return <button className="btn" disabled>No longer available</button>;
 
-  // Keep the customer's choice while it exists; otherwise default to the first variant in stock.
-  const variant = p.variants.find((v) => v.id === picked) ?? p.variants.find((v) => v.available) ?? p.variants[0];
+  // Keep the customer's choice while it exists; otherwise the variant the price shows.
+  const variant = p.variants.find((v) => v.id === picked) ?? defaultVariant(p);
   const max = variant.limit ?? Infinity;
   const n = Math.min(qty, max);
   const chooser = p.variants.length > 1;

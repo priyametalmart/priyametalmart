@@ -1,8 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { mergeLive } from '@/lib/live-core';
 import CategorySheet from './CategorySheet';
-import { useLive } from './LiveProvider';
+import { useLiveProducts } from './LiveProvider';
 import ProductCard from './ProductCard';
 
 const STEP = 24;
@@ -14,17 +13,16 @@ const SORTS = {
 };
 
 export default function CollectionGrid({ items, handle, menu }) {
-  const live = useLive();
-  // Products deleted or unpublished since the build don't count.
-  const count = live ? items.filter((p) => mergeLive(p, live)).length : items.length;
+  // Live prices and stock, so the count and the price sort match the cards. Products gone since the build drop out.
+  const live = useLiveProducts(items);
   const [sort, setSort] = useState('featured');
   const [shown, setShown] = useState(STEP);
-  const sorted = useMemo(() => [...items].sort(SORTS[sort]), [items, sort]);
+  const sorted = useMemo(() => [...live].sort(SORTS[sort]), [live, sort]);
   return (
     <>
       <div className="listbar">
         <CategorySheet current={handle} menu={menu} />
-        <span className="count">{count} {count === 1 ? 'product' : 'products'}</span>
+        <span className="count">{live.length} {live.length === 1 ? 'product' : 'products'}</span>
         <label><span className="vh">Sort by</span>
           <select value={sort} onChange={(e) => { setSort(e.target.value); setShown(STEP); }}>
             <option value="featured">Featured</option>
