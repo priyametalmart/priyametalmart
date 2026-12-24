@@ -35,17 +35,19 @@ Three layers, each with one job:
    searches), and everything else as props from the server pages.
 2. **Live layer.** `web/src/components/LiveProvider.js` fetches live prices and stock for the whole catalogue when
    the site opens, then every 30 seconds while the tab is visible and whenever the visitor returns to the tab.
-   Product pages also fetch their own variants fresh on open. The pure logic is in `web/src/lib/live-core.js`
-   (unit-tested in `web/test/`).
+   Product pages also fetch their own variants fresh on open. Components ask the live catalogue
+   (`liveCatalogue` in `web/src/lib/live-core.js`) for a product or a list as the customer should see it now;
+   it hides which variants are unknown, gone or not fetched yet. Collection counts and price sorting use it too.
 3. **Cart.** The cart lives in the visitor's browser (`localStorage`). When the cart opens, and again when the
-   visitor clicks Checkout, every line is checked against Shopify (`reconcileCart`):
+   visitor clicks Checkout, every line is checked against Shopify (`recheck` in `web/src/lib/checkout.js`, which
+   applies `reconcile` from the cart module `web/src/lib/cart.js`):
    - deleted or unpublished item: removed, and the visitor is told
    - sold out: removed, and the visitor is told
    - price changed: updated, and the visitor sees old and new price
    - fewer in stock than in the cart: quantity reduced to what's left, and the visitor is told
 
    If anything changed, the visitor stays on the cart to review it. Nothing is silently changed.
-4. **Checkout.** `createCheckout` in `web/src/lib/storefront.js` calls `cartCreate` and only redirects when Shopify
+4. **Checkout.** `checkout` in `web/src/lib/checkout.js` re-checks the cart, calls `cartCreate` and only redirects when Shopify
    accepted every line exactly as shown. If Shopify drops or changes a line (its `warnings`, for example
    `MERCHANDISE_OUT_OF_STOCK`), the visitor stays on the cart and it is re-checked.
 
@@ -101,3 +103,17 @@ These cases are covered by the end-to-end test run described in [testing.md](tes
 - Only the **public** Storefront token is used by the site. No admin credentials are stored in this repository.
 - `data-live="ready"`, `data-fresh="ready"` and `data-cart="checked"` on `<html>` mark when live data, a product
   page's fresh check and the cart check have loaded. The end-to-end tests wait on them.
+
+## Modules (web/src/lib)
+
+| Module | Interface | Tested with |
+| --- | --- | --- |
+| `cart.js` | `createCart(storage)`: `items`, `add`, `setQty`, `remove`, `reconcile`, `subscribe` | an in-memory storage shared by two "tabs" |
+| `checkout.js` | `recheck(cart, shop)`, `checkout(cart, shop)` returning `{ url }`, `{ notices }` or `{ error, notices }` | an in-memory shop (`web/test/fakes.mjs`) |
+| `live-core.js` | prices (`summarize`, `defaultVariant`), live snapshots, `liveCatalogue(snapshot)` | plain data |
+| `storefront-client.js` | `storefrontClient(access)` (query, paginate) and `storefrontShop(client)` (variants, catalogue, createCart), used by the build and the browser | a fake `fetch` |
+| `storefront.js` | `shop`: the browser's shop with the public token | the end-to-end test |
+
+The shop interface (`variants`, `catalogue`, `createCart`) is the seam between the site and Shopify: the
+Storefront API in the browser, the in-memory shop in unit tests. React components only render; the rules live
+in these modules.

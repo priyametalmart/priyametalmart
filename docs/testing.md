@@ -2,11 +2,13 @@
 
 ## Unit tests (run before every deploy)
 
-They cover price summaries, live merges, cart corrections, the checkout acceptance rule, and a guard that browser
-code never imports the full catalogue.
+They test the modules through their interfaces, with in-memory stand-ins for Shopify and the browser's storage
+(`web/test/fakes.mjs`): the checkout path (price change, last unit, deleted product, Shopify down), the cart (stock
+caps, default size, two tabs), the live catalogue, and the Storefront client (paging, malformed ids, errors). A
+guard also checks that browser code never imports the full catalogue.
 
 ```bash
-cd web && npm test                      # prices, stock limits, cart checks (web/test)
+cd web && npm test                      # 33 tests in milliseconds (web/test)
 cd infra/rebuild-relay && npm test      # webhook signature checks and rebuild trigger
 ```
 
@@ -33,7 +35,7 @@ The test waits until Shopify's public API shows each change three reads in a row
 can come from a cache that hasn't caught up) before checking the site, and
 waits for the site's `data-live`, `data-fresh` and `data-cart` markers before reading a page.
 
-### Scenarios (last run 24 Dec 2026: 43 of 43 checks passed)
+### Scenarios (last run 24 Dec 2026: 43 of 43 checks passed on the live site, and on dev after the module refactor)
 
 | # | Scenario | Expected |
 | --- | --- | --- |
