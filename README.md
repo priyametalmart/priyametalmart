@@ -4,7 +4,7 @@ Online store for Priya Metal Mart, a seller of traditional iron and brass kitche
 
 - **Storefront:** a custom Next.js site, built as static pages and hosted on Cloudflare Pages
 - **Commerce:** Shopify handles products, prices, stock, checkout, payments and orders (headless setup)
-- **Preview:** https://priyametalmart.pages.dev
+- **Live site:** https://priyametalmart.pages.dev (preview of `dev`: https://dev.priyametalmart.pages.dev)
 
 The store owner manages everything in the Shopify admin. Prices and stock on the site are checked live
 against Shopify in the browser, and the pages rebuild within minutes of a change (and at least hourly), so
@@ -47,7 +47,7 @@ npm run dev                     # pulls data from Shopify, then serves http://lo
 | `npm run serve` | Serve the built `out/` folder locally |
 | `npm run deploy` | Build and deploy to Cloudflare Pages (needs `wrangler login`) |
 | `npm run sync` | Only refresh the data files in `src/data/` from Shopify |
-| `npm test` | Unit tests for prices, stock and cart checks |
+| `npm test` | Unit tests: cart, checkout, live data and the Storefront client |
 
 ## Documentation
 

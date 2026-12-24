@@ -70,6 +70,8 @@ Edge and failure cases (a second temporary product has three sizes: 8 inch with 
 ### Not covered automatically
 
 - **Paying.** Payment happens on Shopify's checkout, which is password-protected until the client picks a plan.
-  A test order with Shopify's Bogus Gateway is done by hand (see the handoff guide).
+  A practice order in Razorpay's test mode is done by hand when the client sets up payments.
+- **Search on a page opened before a rebuild.** Checked by hand on the live site, 24 Dec 2026: the search list is
+  a separate file (`/search.json`), so code file names don't change when products do.
 - **Two people paying for the last unit at the same instant.** This is decided inside Shopify's checkout
   (stock is reserved when payment starts). The site's part, re-checking before redirecting, is scenario 7.

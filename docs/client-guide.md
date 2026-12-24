@@ -1,7 +1,8 @@
 # Priya Metal Mart: Shop Manual
 
 Everything about the shop is managed in **Shopify**: on a computer at **admin.shopify.com**, or with the
-**Shopify app** on your phone (Play Store / App Store). You never need to touch the website itself.
+**Shopify app** on your phone (Play Store / App Store). Log in with **priyametalmart.owner@gmail.com**.
+You never need to touch the website itself.
 
 ## 1. How the shop works (2-minute read)
 
@@ -29,8 +30,8 @@ Everything about the shop is managed in **Shopify**: on a computer at **admin.sh
 - The **Headless** sales channel. Every product must stay published to **Priya Metal Mart Headless**.
 - The **Best Sellers** collection's name, and the **Home banner** and **Site settings** entries under
   Content > Metaobjects. You can edit what's inside them, but don't delete them.
-- The Gmail account **priyametalmart123@gmail.com**. It controls the website hosting and the developer access.
-  Keep its password safe and don't delete it.
+- Your two Gmail accounts. **priyametalmart.owner@gmail.com** owns the Shopify shop.
+  **priyametalmart123@gmail.com** owns the website hosting and the code. Keep both passwords safe and don't delete either.
 
 ---
 
@@ -38,7 +39,7 @@ Everything about the shop is managed in **Shopify**: on a computer at **admin.sh
 
 Do these in order. Until step 1 is done, the checkout asks for a password and nobody can buy.
 
-1. **Choose a plan.** Accept the store transfer email, then pick a plan. Basic is enough for this shop.
+1. **Choose a plan.** Basic is enough for this shop.
 2. **Store details.** **Settings > General > Store details.** Add the shop address, phone and email.
    Automated policies and the checkout use these.
 3. **Payments (Razorpay).** Shopify's own payments aren't available in India, so use Razorpay.
@@ -240,9 +241,7 @@ at checkout. The product pages keep showing the MRP discount only.
 
 - **Shopify's built-in AI assistant (Sidekick):** the sparkle icon in the Shopify admin. You can ask it things like
   "show me products with no stock" or "how do I refund an order".
-- **AI agents and developers:** an AI agent (such as Claude or Codex) can manage products for you through
-  Shopify's official tools, once you give it access to your store as a staff member or collaborator. Never share
-  your password; give access through **Settings > Users** instead.
+- **Someone helping you:** never share your password. Give them access in **Settings > Users** instead.
 - **The developer:** for anything about the website's design or the About and FAQ pages.
 
 ---

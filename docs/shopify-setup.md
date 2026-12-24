@@ -24,9 +24,7 @@ shopify store auth -s priya-metal-mart-suzztm6z.myshopify.com \
   --scopes read_products,write_products,read_inventory,write_inventory,read_locations,read_files,write_files,read_metaobjects,write_metaobjects,read_metaobject_definitions,write_metaobject_definitions,read_publications,write_publications
 ```
 
-No admin token is stored in the repository. The Dev Dashboard app "PMM Importer" was created first, but
-its custom-distribution install link was always rejected ("installation link is invalid"). It isn't used and
-can be deleted.
+No admin token is stored in the repository.
 
 ## Admin scripts
 
@@ -52,7 +50,8 @@ The import script and its seed file were removed once Shopify became the source 
 ## Before handing the store to the client
 
 1. **Don't turn on Shopify Payments yourself.** A store with active Shopify financial products can't be transferred.
-2. In the Dev Dashboard, open **Stores**, set the filter to **Client transfer**, choose **Transfer store** and enter the client's email.
-   Use a different email from `priyametalmart123@gmail.com`, which owns the partner organization.
+2. In the Dev Dashboard, open **Stores**, set the filter to **Client transfer**, choose **Transfer store** and enter
+   `priyametalmart.owner@gmail.com`. It can't be `priyametalmart123@gmail.com`: that is the developer login sending the
+   transfer, and Shopify refuses to transfer a store to the sender.
 3. The client picks a plan and then sets up payments (PAN, GST, bank), shipping rates and taxes.
 4. Until a plan is chosen, the store is password-protected, so checkout links show a password page.
