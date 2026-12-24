@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Store | `priya-metal-mart-suzztm6z.myshopify.com` |
-| Type | Client transfer store (Dev Dashboard, organization "DAEQ") |
+| Type | Client transfer store (Dev Dashboard) |
 | Plan | Development (free until it is transferred to the client) |
 | Currency / country | INR / India |
 | Sales channel used by the site | Headless, storefront "Priya Metal Mart Headless" |
