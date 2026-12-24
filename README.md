@@ -51,6 +51,7 @@ npm run dev                     # pulls data from Shopify, then serves http://lo
 
 ## Documentation
 
+- [Glossary](GLOSSARY.md): the words used for the site's parts (built product, live catalogue, cart re-check, checkout, shop)
 - [Architecture](docs/architecture.md): how the site, Shopify and hosting fit together
 - [Shopify setup](docs/shopify-setup.md): store, API access, admin scripts and handover to the client
 - [Deployment](docs/deployment.md): Cloudflare Pages, GitHub Actions and automatic rebuilds
