@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { money } from '@/lib/live-core';
-import { searchProducts } from '@/lib/search';
+import { useSearch } from '@/lib/search';
 import { CloseIcon } from './Icons';
 import { useLiveProduct } from './LiveProvider';
 
@@ -23,7 +23,7 @@ export default function SearchOverlay({ onClose }) {
   const [q, setQ] = useState('');
   const router = useRouter();
   const t = q.trim().toLowerCase();
-  const found = searchProducts(q);
+  const found = useSearch(q);
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     const esc = (e) => e.key === 'Escape' && onClose();
@@ -42,7 +42,7 @@ export default function SearchOverlay({ onClose }) {
       {!t && (
         <div className="shell search-popular"><p>Popular searches</p>{['Kadai', 'Dosa tawa', 'Knife', 'Paniyaram', 'Coconut'].map((w) => <button key={w} onClick={() => setQ(w)}>{w}</button>)}</div>
       )}
-      {t && (
+      {t && found && (
         <div className="shell search-results">
           {found.slice(0, 6).map((p) => <Hit key={p.handle} p={p} onClose={onClose} />)}
           {found.length === 0 && <p className="none">No products match “{q}”. Try a shorter word, like “tawa”.</p>}

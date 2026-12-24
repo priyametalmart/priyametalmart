@@ -7,7 +7,17 @@ import { useCart } from './CartProvider';
 import { CartIcon, HelpIcon, HomeIcon, SearchIcon, ShopIcon } from './Icons';
 
 // Loaded only when a visitor opens search, so its product list isn't part of every page.
-const SearchOverlay = dynamic(() => import('./SearchOverlay'), { ssr: false });
+// If the site was rebuilt with new code since this page opened, the old search code is gone: load the new page.
+// At most once a minute, so a real outage can't cause a reload loop.
+const SearchOverlay = dynamic(() => import('./SearchOverlay').catch((e) => {
+  const last = Number(sessionStorage.getItem('pmm_reloaded') || 0);
+  if (Date.now() - last > 60_000) {
+    sessionStorage.setItem('pmm_reloaded', String(Date.now()));
+    location.reload();
+  }
+  console.error(e);
+  return { default: () => null };
+}), { ssr: false });
 
 export default function Header({ brand }) {
   const { count, toast, setToast } = useCart();

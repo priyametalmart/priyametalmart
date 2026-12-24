@@ -2,7 +2,7 @@
 // Downloads the catalog and editable content from Shopify's Storefront API. Runs before `dev` and `build`.
 // - src/data/shopify.json: everything, for pre-rendering pages (never sent to browsers as a whole).
 // - src/data/storefront.json: the public Storefront access, for the browser's live checks and checkout.
-// - src/data/search.json: a slim product list for search, loaded only when a visitor searches.
+// - public/search.json: a slim product list for search, fetched only when a visitor searches.
 //
 // Needs SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_PUBLIC_TOKEN (from .env.local or the environment).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { storefrontClient, VARIANT_FIELDS } from '../src/lib/storefront-client.j
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/data/shopify.json');
 const STOREFRONT_OUT = join(ROOT, 'src/data/storefront.json');
-const SEARCH_OUT = join(ROOT, 'src/data/search.json');
+const SEARCH_OUT = join(ROOT, 'public/search.json');
 const API_VERSION = '2026-10';
 const IMAGE_WIDTH = 900;
 

@@ -2,11 +2,12 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import ProductCard from '@/components/ProductCard';
-import { searchProducts } from '@/lib/search';
+import { useSearch } from '@/lib/search';
 
 function Results() {
   const q = (useSearchParams().get('q') || '').trim();
-  const found = searchProducts(q);
+  const found = useSearch(q);
+  if (!found) return <p>Searching…</p>;
   return (
     <>
       <p>{found.length === 1 ? '1 result' : `${found.length} results`} for “{q}”</p>
